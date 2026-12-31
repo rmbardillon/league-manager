@@ -49,7 +49,7 @@ const PUBLIC_LINKS: NavItem[] = [
 /** A single sun/moon toggle for the light/dark color scheme. */
 export function ColorSchemeToggle(): JSX.Element {
   const { setColorScheme } = useMantineColorScheme();
-  const computed = useComputedColorScheme('dark', { getInitialValueInEffect: true });
+  const computed = useComputedColorScheme('light', { getInitialValueInEffect: true });
   const next = computed === 'dark' ? 'light' : 'dark';
 
   return (
@@ -113,11 +113,11 @@ export function Layout(): JSX.Element {
             <ColorSchemeToggle />
             {isAuthenticated ? (
               <>
-                <Text size="sm" c="dimmed" visibleFrom="sm">
+                <Text size="sm" className={classes.headerUser} visibleFrom="sm">
                   {user?.username}
                 </Text>
                 <Button
-                  variant="light"
+                  variant="filled"
                   color="nba-red"
                   size="sm"
                   onClick={() => void handleSignOut()}

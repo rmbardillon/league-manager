@@ -6,19 +6,27 @@
   padding: 0.5rem 1rem;
   background: var(--mantine-color-nba-blue-6);
   color: #fff;
-  border-radius: 0 0 var(--mantine-radius-md) 0;
+  border-radius: 0 0 var(--mantine-radius-sm) 0;
 }
+
 .skipLink:focus {
   left: 0;
 }
 
+/* NBA.com-style black top bar, the same in light and dark mode. */
 .header {
   position: sticky;
   top: 0;
   z-index: 100;
-  border-bottom: rem(1px) solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
-  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
-  backdrop-filter: saturate(140%) blur(6px);
+  background: #000;
+  color: #fff;
+}
+
+/* Admin AppShell header: same black bar. */
+.appHeader {
+  background: #000;
+  color: #fff;
+  border-bottom: 0;
 }
 
 .headerInner {
@@ -32,26 +40,34 @@
   flex-shrink: 0;
 }
 
+/* Two-tone mark in the spirit of the NBA logo: navy left, red right. */
 .brandMark {
   display: grid;
   place-items: center;
   width: rem(36px);
   height: rem(36px);
-  border-radius: var(--mantine-radius-sm);
-  background: linear-gradient(135deg, var(--mantine-color-nba-blue-6), var(--mantine-color-nba-red-6));
+  border-radius: rem(3px);
+  background: linear-gradient(
+    90deg,
+    var(--mantine-color-nba-blue-6) 0 50%,
+    var(--mantine-color-nba-red-6) 50% 100%
+  );
   color: #fff;
-  font-weight: 800;
-  font-size: rem(14px);
+  font-family: var(--mantine-font-family-headings);
+  font-weight: 700;
+  font-size: rem(15px);
   letter-spacing: rem(0.5px);
 }
 
 .wordmark {
-  font-size: rem(18px);
-  font-weight: 800;
+  font-family: var(--mantine-font-family-headings);
+  font-size: rem(20px);
+  font-weight: 700;
   line-height: 1.1;
-  letter-spacing: rem(-0.3px);
+  text-transform: uppercase;
+  letter-spacing: rem(0.3px);
   margin: 0;
-  color: light-dark(var(--mantine-color-dark-9), var(--mantine-color-gray-0));
+  color: #fff;
 }
 
 @media (max-width: 48em) {
@@ -60,40 +76,45 @@
   }
 }
 
+.headerUser {
+  color: var(--mantine-color-gray-5);
+}
+
 .nav {
   display: flex;
-  align-items: center;
+  align-items: stretch;
+  align-self: stretch;
   gap: rem(4px);
   margin-left: auto;
   margin-right: var(--mantine-spacing-md);
   flex-wrap: wrap;
 }
 
+/* Uppercase white links with an underline for the active page, like NBA.com. */
 .navLink {
   display: inline-flex;
   align-items: center;
-  padding: rem(6px) rem(12px);
-  border-radius: var(--mantine-radius-xl);
-  font-size: rem(13px);
+  padding: 0 rem(12px);
+  border-bottom: rem(3px) solid transparent;
+  border-top: rem(3px) solid transparent;
+  font-family: var(--mantine-font-family-headings);
+  font-size: rem(15px);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: rem(0.4px);
+  letter-spacing: rem(0.5px);
   text-decoration: none;
-  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-gray-4));
-  transition: background 120ms ease, color 120ms ease;
-}
-.navLink:hover {
-  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
-  color: light-dark(var(--mantine-color-dark-9), var(--mantine-color-gray-0));
+  color: var(--mantine-color-gray-4);
+  transition: color 120ms ease, border-color 120ms ease;
 }
 
-.navLinkActive {
+.navLink:hover {
   color: #fff;
-  background: var(--mantine-color-nba-blue-6);
 }
+
+.navLinkActive,
 .navLinkActive:hover {
   color: #fff;
-  background: var(--mantine-color-nba-blue-7);
+  border-bottom-color: var(--mantine-color-nba-red-6);
 }
 
 .authControls {
@@ -103,11 +124,16 @@
 .main {
   padding-block: var(--mantine-spacing-xl);
   min-height: calc(100vh - rem(64px));
-  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+  background: light-dark(#f2f2f2, var(--mantine-color-dark-8));
 }
 
 a:focus-visible,
 .skipLink:focus-visible {
-  outline: rem(3px) solid var(--mantine-color-nba-blue-5);
+  outline: rem(3px) solid var(--mantine-color-nba-blue-4);
   outline-offset: rem(2px);
+}
+
+/* Admin content area: same light gray page as the public site. */
+.appMain {
+  background: light-dark(#f2f2f2, var(--mantine-color-dark-8));
 }

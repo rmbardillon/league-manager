@@ -100,7 +100,7 @@ function AdminShell(): JSX.Element {
         navbar={{ width: 260, breakpoint: 'sm', collapsed: { mobile: !opened } }}
         padding="lg"
       >
-        <AppShell.Header>
+        <AppShell.Header className={classes.appHeader}>
           <Group h="100%" px="md" justify="space-between" wrap="nowrap">
             <Group gap="sm" wrap="nowrap">
               <Burger
@@ -108,6 +108,7 @@ function AdminShell(): JSX.Element {
                 onClick={() => setOpened((o) => !o)}
                 hiddenFrom="sm"
                 size="sm"
+                color="white"
                 aria-label="Toggle navigation"
               />
               <Box className={classes.brandMark} aria-hidden="true">
@@ -118,15 +119,15 @@ function AdminShell(): JSX.Element {
               </Text>
             </Group>
             <Group gap="sm" wrap="nowrap">
-              <Button component={Link} to="/" variant="subtle" size="sm" visibleFrom="xs">
+              <Button component={Link} to="/" variant="subtle" color="gray.0" size="sm" visibleFrom="xs">
                 View public site
               </Button>
               <ColorSchemeToggle />
-              <Text size="sm" c="dimmed" visibleFrom="sm">
+              <Text size="sm" className={classes.headerUser} visibleFrom="sm">
                 {user?.username}
               </Text>
               <Button
-                variant="light"
+                variant="filled"
                 color="nba-red"
                 size="sm"
                 onClick={() => void handleSignOut()}
@@ -174,7 +175,7 @@ function AdminShell(): JSX.Element {
           </AppShell.Section>
         </AppShell.Navbar>
 
-        <AppShell.Main id="main-content">
+        <AppShell.Main id="main-content" className={classes.appMain}>
           <Outlet />
         </AppShell.Main>
       </AppShell>

@@ -1,4 +1,4 @@
-﻿import { StrictMode } from 'react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 // Mantine styles first, then app-level tweaks so app selectors win (Req 10.1).
 import '@mantine/core/styles.css';
@@ -15,7 +15,7 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     {/* Sets the initial color scheme before paint; the provider lives in App. */}
-    <ColorSchemeScript defaultColorScheme="dark" />
+    <ColorSchemeScript defaultColorScheme="light" />
     <App />
   </StrictMode>,
 );
