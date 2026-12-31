@@ -16,6 +16,8 @@ import { leaguesApi } from '../../api/index.js';
 import type { SeasonSummary } from '../../api/index.js';
 import { useResourceList } from '../../hooks/useResourceList.js';
 import { EntitySelect } from './EntitySelect.js';
+import { useAutoSelect, writeRemembered } from './autoSelect.js';
+import { localToday, pickDefaultSeason } from '../../pages/manage/dashboardLogic.js';
 
 export interface SeasonSelectProps {
   /** The parent League whose Seasons are listed; `null` gates the load. */
@@ -52,6 +54,24 @@ export function SeasonSelect({
     key,
   );
 
+  // Preselect the last chosen Season if it belongs to this League, else the
+  // current open Season (same rule as the dashboard).
+  useAutoSelect({
+    key,
+    items,
+    loading,
+    value,
+    onChange,
+    getId: (season) => season.id,
+    kind: 'season',
+    pickDefault: (list) => pickDefaultSeason(list, localToday()) ?? undefined,
+  });
+
+  const handleChange = (id: string | null): void => {
+    writeRemembered('season', id);
+    onChange(id);
+  };
+
   return (
     <EntitySelect
       label={label}
@@ -59,7 +79,7 @@ export function SeasonSelect({
       getId={(season) => season.id}
       getLabel={(season) => season.name}
       value={value}
-      onChange={onChange}
+      onChange={handleChange}
       loading={loading}
       error={error}
       onRetry={reload}

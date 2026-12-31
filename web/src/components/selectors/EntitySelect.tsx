@@ -172,6 +172,9 @@ export function EntitySelect<T>({
       disabled={disabled || loading}
       rightSection={loading ? <Loader size="xs" /> : undefined}
       searchable
+      // Re-picking the selected option must not clear it (values are often
+      // preselected, so users click the current choice to confirm it).
+      allowDeselect={false}
       nothingFoundMessage={emptyMessage}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}

@@ -15,6 +15,7 @@ import { leaguesApi } from '../../api/index.js';
 import type { LeagueSummary } from '../../api/index.js';
 import { useResourceList } from '../../hooks/useResourceList.js';
 import { EntitySelect } from './EntitySelect.js';
+import { useAutoSelect, writeRemembered } from './autoSelect.js';
 
 export interface LeagueSelectProps {
   /** The currently selected League id, or `null` when nothing is selected. */
@@ -46,6 +47,23 @@ export function LeagueSelect({
     '/leagues',
   );
 
+  // Preselect the last chosen League, else the first one.
+  useAutoSelect({
+    key: '/leagues',
+    items,
+    loading,
+    value,
+    onChange,
+    getId: (league) => league.id,
+    kind: 'league',
+    pickDefault: (list) => list[0],
+  });
+
+  const handleChange = (id: string | null): void => {
+    writeRemembered('league', id);
+    onChange(id);
+  };
+
   return (
     <EntitySelect
       label={label}
@@ -53,7 +71,7 @@ export function LeagueSelect({
       getId={(league) => league.id}
       getLabel={(league) => league.name}
       value={value}
-      onChange={onChange}
+      onChange={handleChange}
       loading={loading}
       error={error}
       onRetry={reload}

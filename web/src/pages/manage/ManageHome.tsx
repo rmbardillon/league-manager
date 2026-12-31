@@ -32,6 +32,7 @@ import { useAuth } from '../../auth/AuthContext.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { EmptyMessage, ErrorMessage, LoadingIndicator } from '../../components/Feedback.js';
 import { formatDay, gameDay, groupGames, localToday, pickDefaultSeason } from './dashboardLogic.js';
+import { readRemembered, writeRemembered } from '../../components/selectors/autoSelect.js';
 import classes from './ManageHome.module.css';
 
 interface LeagueWithSeasons {
@@ -348,10 +349,26 @@ function AdminDashboard(): JSX.Element {
     );
   }, []);
   const { data, loading, error } = useAsync<LeagueWithSeasons[]>(loader, 'dashboard-leagues');
-  const [chosenSeasonId, setChosenSeasonId] = useState<string | null>(null);
+  const [chosenSeasonId, setChosenSeasonIdState] = useState<string | null>(null);
 
   const allSeasons = useMemo(() => (data ?? []).flatMap((l) => l.seasons), [data]);
-  const defaultSeason = useMemo(() => pickDefaultSeason(allSeasons, localToday()), [allSeasons]);
+  // Start on the Season last chosen on any management page, else the current one.
+  const defaultSeason = useMemo(() => {
+    const remembered = readRemembered('season');
+    return (
+      allSeasons.find((s) => s.id === remembered) ?? pickDefaultSeason(allSeasons, localToday())
+    );
+  }, [allSeasons]);
+  // Remember the choice (and its League) so the other pages open on it too.
+  const setChosenSeasonId = useCallback(
+    (id: string) => {
+      setChosenSeasonIdState(id);
+      writeRemembered('season', id);
+      const owner = (data ?? []).find((l) => l.seasons.some((s) => s.id === id));
+      if (owner) writeRemembered('league', owner.league.id);
+    },
+    [data],
+  );
   const selectedId = chosenSeasonId ?? defaultSeason?.id ?? null;
   const selected = allSeasons.find((s) => s.id === selectedId) ?? null;
 
