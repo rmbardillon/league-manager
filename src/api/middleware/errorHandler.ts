@@ -21,7 +21,7 @@
  * _Requirements: 1.2, 1.6, 2.2, 2.3, 2.5_
  */
 import type { NextFunction, Request, Response } from 'express';
-import { DomainError, type ErrorResponse } from '../../domain/errors.js';
+import { DomainError, NotFoundError, type ErrorResponse } from '../../domain/errors.js';
 
 /** The generic body returned for unexpected, non-domain failures. */
 const INTERNAL_ERROR_RESPONSE: ErrorResponse = {
@@ -62,5 +62,34 @@ export function errorHandler(
     return;
   }
 
+  // An id that is not a UUID can never match a row; Postgres rejects it with
+  // 22P02 before the lookup runs. Report it as not found rather than a 500.
+  if (isInvalidUuidError(err)) {
+    const notFound = new NotFoundError('The requested resource was not found.');
+    res.status(notFound.httpStatus).json(notFound.toResponse());
+    return;
+  }
+
   res.status(500).json(INTERNAL_ERROR_RESPONSE);
+}
+
+/**
+ * True for a Postgres `invalid_text_representation` (22P02) error raised by
+ * casting a malformed string to `uuid`. Checks `cause` too, in case the driver
+ * error arrives wrapped by the ORM.
+ */
+function isInvalidUuidError(err: unknown): boolean {
+  let e: unknown = err;
+  for (let depth = 0; e && depth < 3; depth++) {
+    const candidate = e as { code?: unknown; message?: unknown; cause?: unknown };
+    if (
+      candidate.code === '22P02' &&
+      typeof candidate.message === 'string' &&
+      candidate.message.includes('type uuid')
+    ) {
+      return true;
+    }
+    e = candidate.cause;
+  }
+  return false;
 }

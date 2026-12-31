@@ -31,6 +31,7 @@
 import { db } from '../db/client.js';
 import {
   ConflictError,
+  ConstraintError,
   NotFoundError,
   ValidationError,
 } from '../domain/errors.js';
@@ -254,6 +255,13 @@ export const schedulingService = {
           field: 'seasonId',
           seasonId: input.seasonId,
         });
+      }
+      // Req 9.13: a closed Season rejects new Games.
+      if (season.closed) {
+        throw new ConstraintError(
+          'The Season is closed; no new Games can be created within it.',
+          { seasonId: input.seasonId },
+        );
       }
       await assertTeamInSeason(input.homeTeamId, input.seasonId, 'homeTeamId', tx);
       await assertTeamInSeason(input.awayTeamId, input.seasonId, 'awayTeamId', tx);

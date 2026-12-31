@@ -43,6 +43,7 @@ const REASON_LABELS: Record<string, string> = {
   malformed_jersey_number: 'Jersey number is not a whole number',
   jersey_number_out_of_range: 'Jersey number must be between 0 and 99',
   duplicate_jersey_in_team: 'Duplicate jersey number within the same team',
+  team_already_exists_in_season: 'A team with this name already exists in the season',
 };
 
 interface InvalidRow {

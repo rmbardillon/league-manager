@@ -73,7 +73,9 @@ export type RowInvalidReason =
   | 'player_name_length_out_of_range'
   | 'malformed_jersey_number'
   | 'jersey_number_out_of_range'
-  | 'duplicate_jersey_in_team';
+  | 'duplicate_jersey_in_team'
+  /** The row's Team name already exists in the target Season (checked at import). */
+  | 'team_already_exists_in_season';
 
 /** Report entry naming a single invalid row and every reason it failed. */
 export interface InvalidRowReport {

@@ -44,11 +44,12 @@ import {
   AuthorizationError,
   CapacityError,
   ConflictError,
+  ConstraintError,
   NotFoundError,
   ValidationError,
 } from '../domain/errors.js';
 import { roundRobinPairings, type RoundRobinKind } from '../domain/schedule.js';
-import type { Game } from '../domain/types.js';
+import type { Game, Season } from '../domain/types.js';
 import { findVenueConflicts } from '../domain/venue.js';
 import type { Database, Executor } from '../repositories/executor.js';
 import { withTransaction } from '../repositories/executor.js';
@@ -141,6 +142,47 @@ function parseStartMinutes(startTime: string): number | null {
   return hours * 60 + minutes;
 }
 
+/**
+ * Guard shared by generate and regenerate.
+ *
+ * - A closed Season accepts no new Games (Req 9.13).
+ * - A Season that already has official regular-season Games (a submitted
+ *   schedule or manual Games) is not generated again: the Round_Robin would be
+ *   placed a second time and every matchup duplicated.
+ * - Plain generate is rejected while a draft exists; regenerate replaces it.
+ */
+async function assertCanGenerate(
+  season: Season,
+  mode: 'generate' | 'regenerate',
+  ex: Executor,
+): Promise<void> {
+  if (season.closed) {
+    throw new ConstraintError(
+      'The Season is closed; no new Games can be created within it.',
+      { seasonId: season.id },
+    );
+  }
+  const games = await gameRepository.listBySeason(season.id, ex);
+  const official = games.filter(
+    (g) =>
+      g.scheduleState === 'official' &&
+      g.playoffRoundId === null &&
+      g.status !== 'cancelled',
+  );
+  if (official.length > 0) {
+    throw new ConflictError(
+      'This Season already has official regular-season Games; generating a schedule would duplicate matchups.',
+      { field: 'seasonId', seasonId: season.id, officialGameCount: official.length },
+    );
+  }
+  if (mode === 'generate' && games.some((g) => g.scheduleState === 'draft')) {
+    throw new ConflictError(
+      'A draft schedule already exists for this Season; regenerate it instead.',
+      { field: 'seasonId', seasonId: season.id },
+    );
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Service
 // ---------------------------------------------------------------------------
@@ -217,6 +259,8 @@ export class AutomaticSchedulingService {
         });
       }
 
+      await assertCanGenerate(season, 'generate', tx);
+
       const teams = await teamRepository.listBySeason(command.seasonId, tx);
 
       // Req 12.6: the Season must have at least two Teams.
@@ -276,6 +320,8 @@ export class AutomaticSchedulingService {
           seasonId: command.seasonId,
         });
       }
+
+      await assertCanGenerate(season, 'regenerate', tx);
 
       const teams = await teamRepository.listBySeason(command.seasonId, tx);
       if (teams.length < 2) {

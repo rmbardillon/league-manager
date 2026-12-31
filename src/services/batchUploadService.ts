@@ -36,12 +36,17 @@ import * as XLSX from 'xlsx';
 
 import { validateBatch, type BatchRow } from '../domain/batch.js';
 import { authorize, type AuthUser } from '../domain/authorize.js';
-import { AuthorizationError, BatchValidationError } from '../domain/errors.js';
+import {
+  AuthorizationError,
+  BatchValidationError,
+  NotFoundError,
+} from '../domain/errors.js';
 import { withTransaction } from '../repositories/executor.js';
 import type { Database } from '../repositories/executor.js';
 import {
   playerRepository,
   rosterAssignmentRepository,
+  seasonRepository,
   teamRepository,
 } from '../repositories/index.js';
 
@@ -367,6 +372,37 @@ export class BatchUploadService {
     rows: readonly BatchRow[],
   ): Promise<BatchUploadResult> {
     return withTransaction(this.db, async (tx) => {
+      const season = await seasonRepository.findById(seasonId, tx);
+      if (!season) {
+        throw new NotFoundError('The specified Season does not exist.', {
+          field: 'seasonId',
+          seasonId,
+        });
+      }
+
+      // Team names are unique per Season (case-insensitive). Report every row
+      // whose Team already exists instead of letting the unique index fail.
+      const existingKeys = new Set(
+        (await teamRepository.listBySeason(seasonId, tx)).map((t) =>
+          t.name.trim().toLowerCase(),
+        ),
+      );
+      const clashing = rows
+        .map((row, index) => ({ row, index }))
+        .filter(({ row }) =>
+          existingKeys.has((row.teamName as string).trim().toLowerCase()),
+        )
+        .map(({ index }) => ({
+          index,
+          reasons: ['team_already_exists_in_season' as const],
+        }));
+      if (clashing.length > 0) {
+        throw new BatchValidationError(
+          'The uploaded file contains one or more invalid rows; no records were imported.',
+          { invalidRows: clashing },
+        );
+      }
+
       // Deduplicate Teams by case-insensitive name, preserving first-seen order
       // and the original (untrimmed-but-coerced) display name.
       const teamNameByKey = new Map<string, string>();

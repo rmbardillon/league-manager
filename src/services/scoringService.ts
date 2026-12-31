@@ -133,6 +133,19 @@ export function createScoringService(recomputeStandings: RecomputeStandings) {
             { field: 'gameId', gameId },
           );
         }
+        if (game.status === 'cancelled') {
+          throw new ConstraintError('A cancelled Game cannot be scored.', {
+            field: 'gameId',
+            gameId,
+            status: game.status,
+          });
+        }
+        if (game.scheduleState === 'draft') {
+          throw new ConstraintError(
+            'A draft Game cannot be scored; submit the schedule first.',
+            { field: 'gameId', gameId, scheduleState: game.scheduleState },
+          );
+        }
         const score = await scoreRepository.upsert(
           {
             gameId,

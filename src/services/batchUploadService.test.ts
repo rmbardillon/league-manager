@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fc from 'fast-check';
 import * as XLSX from 'xlsx';
 
@@ -12,6 +12,7 @@ import type { Database, Transaction } from '../repositories/executor.js';
 import {
   playerRepository,
   rosterAssignmentRepository,
+  seasonRepository,
   teamRepository,
 } from '../repositories/index.js';
 
@@ -66,7 +67,45 @@ const VALID_CSV = [
   'Lakers,Carol,7',
 ].join('\n');
 
+// The import checks that the Season exists and has no Teams with the same
+// names. Default: an existing, empty Season. Individual tests may override.
+let seasonSpy: ReturnType<typeof vi.spyOn>;
+let listTeamsSpy: ReturnType<typeof vi.spyOn>;
+beforeEach(() => {
+  seasonSpy = vi.spyOn(seasonRepository, 'findById').mockResolvedValue({
+    id: 's-1',
+    leagueId: 'l-1',
+    name: 'S1',
+    startDate: new Date(0),
+    endDate: new Date(1),
+    closed: false,
+  } as never);
+  listTeamsSpy = vi.spyOn(teamRepository, 'listBySeason').mockResolvedValue([]);
+});
+afterEach(() => {
+  seasonSpy.mockRestore();
+  listTeamsSpy.mockRestore();
+});
+
 describe('BatchUploadService.uploadTeamsAndPlayers', () => {
+  it('rejects rows whose Team already exists in the Season and imports nothing', async () => {
+    const svc = new BatchUploadService(stubDb());
+    listTeamsSpy.mockResolvedValue([{ id: 't-9', seasonId: 's-1', name: 'warriors' }]);
+    const createTeams = vi.spyOn(teamRepository, 'createMany');
+    const err = await svc
+      .uploadTeamsAndPlayers(admin, { seasonId: 's-1', file: csvFile(VALID_CSV) })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(BatchValidationError);
+    expect((err as BatchValidationError).details).toEqual({
+      invalidRows: [
+        { index: 0, reasons: ['team_already_exists_in_season'] },
+        { index: 1, reasons: ['team_already_exists_in_season'] },
+      ],
+    });
+    expect(createTeams).not.toHaveBeenCalled();
+    createTeams.mockRestore();
+  });
+
   it('rejects a non-Administrator before parsing (Req 11.1)', async () => {
     const svc = new BatchUploadService(stubDb());
     const createTeams = vi.spyOn(teamRepository, 'createMany');
