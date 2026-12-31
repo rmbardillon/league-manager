@@ -5,21 +5,33 @@
   padding-left: var(--mantine-spacing-sm);
 }
 
-.card {
-  text-decoration: none;
-  color: inherit;
-  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
-}
-.card:hover {
-  transform: translateY(rem(-3px));
-  border-color: var(--mantine-color-nba-blue-5);
-  box-shadow: var(--mantine-shadow-md);
-}
-
-.cardLabel {
+.panelTitle {
   font-weight: 800;
-  font-size: rem(18px);
+  font-size: rem(15px);
   text-transform: uppercase;
   letter-spacing: rem(0.3px);
-  color: light-dark(var(--mantine-color-dark-9), var(--mantine-color-gray-0));
+}
+
+.statValue {
+  font-size: rem(30px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.gameRow {
+  padding-block: rem(8px);
+  border-bottom: rem(1px) solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+}
+
+.gameRow:last-child {
+  border-bottom: 0;
+}
+
+.seasonBadge {
+  cursor: pointer;
+}
+
+.notice {
+  border-color: var(--mantine-color-yellow-6);
+  background: light-dark(var(--mantine-color-yellow-0), rgba(250, 176, 5, 0.08));
 }

@@ -13,7 +13,7 @@
  *   - `/standings`   public standings (Req 10.4, 10.6)
  *   - `/awards`      published awards (Req 13.15)
  *   - `/signin`      credential sign-in (Req 1.1)
- *   - `/manage`      management home (auth-gated)
+ *   - `/manage`      admin area (AdminLayout with sidebar, auth-gated); home = dashboard
  *   - `/manage/teams`   Team management (Administrator-only, Req 3.1)
  *   - `/manage/players` roster management (auth-gated, Req 4.1)
  *   - `/manage/seasons`     Season management (Administrator-only, Req 8.1)
@@ -28,6 +28,7 @@ import { theme } from './theme.js';
 import { AuthProvider } from './auth/AuthContext.js';
 import { ProtectedRoute } from './auth/ProtectedRoute.js';
 import { Layout } from './components/Layout.js';
+import { AdminLayout } from './components/AdminLayout.js';
 import { HomePage } from './pages/HomePage.js';
 import { SignInPage } from './pages/SignInPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
@@ -59,16 +60,12 @@ export function AppRoutes(): JSX.Element {
         <Route path="standings" element={<StandingsPage />} />
         <Route path="awards" element={<AwardsPage />} />
         <Route path="signin" element={<SignInPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+      <Route path="/manage" element={<AdminLayout />}>
+        <Route index element={<ManageHome />} />
         <Route
-          path="manage"
-          element={
-            <ProtectedRoute>
-              <ManageHome />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="manage/teams"
+          path="teams"
           element={
             <ProtectedRoute requireAdmin>
               <TeamsPage />
@@ -76,7 +73,7 @@ export function AppRoutes(): JSX.Element {
           }
         />
         <Route
-          path="manage/players"
+          path="players"
           element={
             <ProtectedRoute requireAdmin>
               <PlayersRegistryPage />
@@ -84,7 +81,7 @@ export function AppRoutes(): JSX.Element {
           }
         />
         <Route
-          path="manage/roster"
+          path="roster"
           element={
             <ProtectedRoute>
               <PlayersPage />
@@ -92,7 +89,7 @@ export function AppRoutes(): JSX.Element {
           }
         />
         <Route
-          path="manage/seasons"
+          path="seasons"
           element={
             <ProtectedRoute requireAdmin>
               <SeasonsPage />
@@ -100,7 +97,7 @@ export function AppRoutes(): JSX.Element {
           }
         />
         <Route
-          path="manage/tournaments"
+          path="tournaments"
           element={
             <ProtectedRoute requireAdmin>
               <TournamentsPage />
@@ -108,7 +105,7 @@ export function AppRoutes(): JSX.Element {
           }
         />
         <Route
-          path="manage/playoffs"
+          path="playoffs"
           element={
             <ProtectedRoute requireAdmin>
               <PlayoffsPage />
@@ -116,7 +113,7 @@ export function AppRoutes(): JSX.Element {
           }
         />
         <Route
-          path="manage/batch-upload"
+          path="batch-upload"
           element={
             <ProtectedRoute requireAdmin>
               <BatchUploadPage />
@@ -124,7 +121,7 @@ export function AppRoutes(): JSX.Element {
           }
         />
         <Route
-          path="manage/games"
+          path="games"
           element={
             <ProtectedRoute requireAdmin>
               <GamesPage />
@@ -132,7 +129,7 @@ export function AppRoutes(): JSX.Element {
           }
         />
         <Route
-          path="manage/schedule"
+          path="schedule"
           element={
             <ProtectedRoute requireAdmin>
               <ManageSchedulePage />
@@ -140,7 +137,7 @@ export function AppRoutes(): JSX.Element {
           }
         />
         <Route
-          path="manage/statistics"
+          path="statistics"
           element={
             <ProtectedRoute requireAdmin>
               <StatisticsPage />
@@ -148,13 +145,15 @@ export function AppRoutes(): JSX.Element {
           }
         />
         <Route
-          path="manage/awards"
+          path="awards"
           element={
             <ProtectedRoute requireAdmin>
               <ManageAwardsPage />
             </ProtectedRoute>
           }
         />
+      </Route>
+      <Route path="*" element={<Layout />}>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

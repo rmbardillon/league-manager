@@ -46,22 +46,8 @@ const PUBLIC_LINKS: NavItem[] = [
   { to: '/awards', label: 'Awards' },
 ];
 
-const ADMIN_LINKS: NavItem[] = [
-  { to: '/manage/seasons', label: 'Seasons' },
-  { to: '/manage/teams', label: 'Teams' },
-  { to: '/manage/players', label: 'Players' },
-  { to: '/manage/roster', label: 'Roster' },
-  { to: '/manage/games', label: 'Games' },
-  { to: '/manage/schedule', label: 'Schedule' },
-  { to: '/manage/statistics', label: 'Statistics' },
-  { to: '/manage/awards', label: 'Awards' },
-  { to: '/manage/tournaments', label: 'Tournaments' },
-  { to: '/manage/playoffs', label: 'Playoffs' },
-  { to: '/manage/batch-upload', label: 'Batch Upload' },
-];
-
 /** A single sun/moon toggle for the light/dark color scheme. */
-function ColorSchemeToggle(): JSX.Element {
+export function ColorSchemeToggle(): JSX.Element {
   const { setColorScheme } = useMantineColorScheme();
   const computed = useComputedColorScheme('dark', { getInitialValueInEffect: true });
   const next = computed === 'dark' ? 'light' : 'dark';
@@ -81,7 +67,7 @@ function ColorSchemeToggle(): JSX.Element {
 }
 
 export function Layout(): JSX.Element {
-  const { isAuthenticated, isAdmin, user, signOut } = useAuth();
+  const { isAuthenticated, user, signOut } = useAuth();
   const navigate = useNavigate();
 
   const handleSignOut = async (): Promise<void> => {
@@ -94,8 +80,7 @@ export function Layout(): JSX.Element {
 
   const links: NavItem[] = [
     ...PUBLIC_LINKS,
-    ...(isAuthenticated ? [{ to: '/manage', label: 'Manage' }] : []),
-    ...(isAuthenticated && isAdmin ? ADMIN_LINKS : []),
+    ...(isAuthenticated ? [{ to: '/manage', label: 'Admin' }] : []),
   ];
 
   return (
