@@ -12,3 +12,13 @@
 .badge {
   width: fit-content;
 }
+
+/* Stacked game card used on phone widths (Schedule, Results). */
+.gameCard {
+  text-decoration: none;
+  color: inherit;
+}
+
+a.gameCard:active {
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}

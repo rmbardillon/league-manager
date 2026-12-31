@@ -516,7 +516,7 @@ export function GamesPage(): JSX.Element {
                                   {scored ? `${game.homeScore} - ${game.awayScore}` : '-'}
                                 </Table.Td>
                                 <Table.Td>
-                                  <Group gap="xs">
+                                  <Group gap="xs" wrap="nowrap">
                                     <Button
                                       size="xs"
                                       variant="light"

@@ -7,7 +7,7 @@
  * set renders the informational message rather than an error.
  */
 import { Link, useSearchParams } from 'react-router-dom';
-import { Anchor, Card, Stack, Table, Title } from '@mantine/core';
+import { Anchor, Card, Group, Stack, Table, Text, Title } from '@mantine/core';
 import { publicApi, type ResultsPayload } from '../../api/index.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { PublicSeasonSelect } from '../../components/PublicSeasonSelect.js';
@@ -54,7 +54,46 @@ export function ResultsPage(): JSX.Element {
         )}
 
         {data && data.games.length > 0 && (
-          <Card withBorder radius="md" padding={0} className={pageClasses.tableCard}>
+          // Phones: one tappable card per game linking to its box score.
+          <Stack gap="xs" hiddenFrom="sm" aria-label="Completed games">
+            {data.games.map((game) => {
+              const homeWon = game.homeScore > game.awayScore;
+              const awayWon = game.awayScore > game.homeScore;
+              return (
+                <Card
+                  key={game.gameId}
+                  component={Link}
+                  to={`/results/${encodeURIComponent(game.gameId)}`}
+                  withBorder
+                  padding="sm"
+                  className={pageClasses.gameCard}
+                  aria-label={`Box score: ${game.homeTeamName} ${game.homeScore}, ${game.awayTeamName} ${game.awayScore}`}
+                >
+                  <Group justify="space-between">
+                    <Text size="xs" c="dimmed" fw={700} tt="uppercase">
+                      Final · {formatDate(game.completedAt)}
+                    </Text>
+                    <Text size="xs" fw={700} c="nba-blue">Box score ›</Text>
+                  </Group>
+                  <Group justify="space-between" wrap="nowrap" mt={6}>
+                    <Text fw={homeWon ? 700 : 500} c={homeWon ? undefined : 'dimmed'}>
+                      {game.homeTeamName || game.homeTeamId}
+                    </Text>
+                    <Text fw={700} fz="lg" c={homeWon ? undefined : 'dimmed'}>{game.homeScore}</Text>
+                  </Group>
+                  <Group justify="space-between" wrap="nowrap">
+                    <Text fw={awayWon ? 700 : 500} c={awayWon ? undefined : 'dimmed'}>
+                      {game.awayTeamName || game.awayTeamId}
+                    </Text>
+                    <Text fw={700} fz="lg" c={awayWon ? undefined : 'dimmed'}>{game.awayScore}</Text>
+                  </Group>
+                </Card>
+              );
+            })}
+          </Stack>
+        )}
+        {data && data.games.length > 0 && (
+          <Card withBorder radius="md" padding={0} className={pageClasses.tableCard} visibleFrom="sm">
             <Table.ScrollContainer minWidth={640}>
               <Table>
                 <Table.Thead>

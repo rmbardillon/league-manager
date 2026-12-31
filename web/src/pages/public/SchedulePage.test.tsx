@@ -1,5 +1,5 @@
-﻿import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
 import { MantineProvider } from '@mantine/core';
 import { MemoryRouter } from 'react-router-dom';
 import { SchedulePage } from './SchedulePage.js';
@@ -77,10 +77,15 @@ describe('SchedulePage', () => {
 
     renderPage('/schedule?season=s1');
 
-    expect(await screen.findByText('Hawks')).toBeInTheDocument();
-    expect(screen.getByText('Bulls')).toBeInTheDocument();
-    expect(screen.getByText('Main Arena')).toBeInTheDocument();
-    expect(screen.getByRole('table')).toBeInTheDocument();
+    // Wide screens: the table.
+    const table = await screen.findByRole('table');
+    expect(within(table).getByText('Hawks')).toBeInTheDocument();
+    expect(within(table).getByText('Bulls')).toBeInTheDocument();
+    expect(within(table).getByText('Main Arena')).toBeInTheDocument();
+    // Phones: the same game as a stacked card (shown/hidden by CSS breakpoint).
+    const list = screen.getByLabelText('Scheduled games');
+    expect(within(list).getByText('Hawks')).toBeInTheDocument();
+    expect(within(list).getByText('2025-01-10 · 18:30 · Main Arena')).toBeInTheDocument();
   });
 
   it('shows an informational message when the schedule is empty', async () => {

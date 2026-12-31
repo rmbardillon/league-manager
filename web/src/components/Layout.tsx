@@ -11,11 +11,14 @@
  *   - The auth controls show a sign-in link when anonymous and the username
  *     plus a sign-out button when signed in.
  */
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ActionIcon,
   Box,
+  Burger,
   Button,
+  Collapse,
   Container,
   Group,
   Text,
@@ -69,6 +72,10 @@ export function ColorSchemeToggle(): JSX.Element {
 export function Layout(): JSX.Element {
   const { isAuthenticated, user, signOut } = useAuth();
   const navigate = useNavigate();
+  // Phone-width menu: collapsed by default and closed after each navigation.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname, search } = useLocation();
+  useEffect(() => setMenuOpen(false), [pathname, search]);
 
   const handleSignOut = async (): Promise<void> => {
     try {
@@ -130,8 +137,34 @@ export function Layout(): JSX.Element {
                 Sign in
               </Button>
             )}
+            <Burger
+              opened={menuOpen}
+              onClick={() => setMenuOpen((o) => !o)}
+              color="white"
+              size="sm"
+              className={classes.burger}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+            />
           </Group>
         </Container>
+        <Collapse in={menuOpen} className={classes.mobileNavWrap}>
+          <nav id="mobile-nav" aria-label="Primary mobile" className={classes.mobileNav}>
+            {links.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  isActive ? `${classes.mobileLink} ${classes.mobileLinkActive}` : classes.mobileLink
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+        </Collapse>
       </Box>
 
       <Box component="main" id="main-content" className={classes.main}>

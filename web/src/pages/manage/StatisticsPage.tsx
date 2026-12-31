@@ -240,6 +240,7 @@ export function StatisticsPage(): JSX.Element {
                 ) : null}
 
                 {totals !== null ? (
+                  <Table.ScrollContainer minWidth={480} type="native">
                   <Table withTableBorder>
                     <Table.Thead>
                       <Table.Tr>
@@ -256,6 +257,7 @@ export function StatisticsPage(): JSX.Element {
                       ))}
                     </Table.Tbody>
                   </Table>
+                  </Table.ScrollContainer>
                 ) : null}
               </Stack>
             </Card>

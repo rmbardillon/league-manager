@@ -233,6 +233,7 @@ export function TournamentsPage(): JSX.Element {
                   No tournaments yet for this season. Create the first one above.
                 </Text>
               ) : (
+                <Table.ScrollContainer minWidth={480} type="native">
                 <Table striped highlightOnHover>
                   <Table.Thead>
                     <Table.Tr>
@@ -253,6 +254,7 @@ export function TournamentsPage(): JSX.Element {
                     ))}
                   </Table.Tbody>
                 </Table>
+                </Table.ScrollContainer>
               )}
             </Stack>
           </>

@@ -13,3 +13,15 @@ body {
   margin: 0;
   padding: 0;
 }
+
+/*
+ * Phone widths: cells in horizontally scrollable tables stay on one line, so
+ * values like dates and names are not broken mid-word; the table scrolls
+ * sideways instead.
+ */
+@media (max-width: 48em) {
+  .mantine-TableScrollContainer-scrollContainer th,
+  .mantine-TableScrollContainer-scrollContainer td {
+    white-space: nowrap;
+  }
+}

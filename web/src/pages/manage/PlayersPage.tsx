@@ -520,6 +520,7 @@ export function PlayersPage(): JSX.Element {
                 ) : null}
 
                 {!loading && error === null && items.length > 0 ? (
+                  <Table.ScrollContainer minWidth={480} type="native">
                   <Table striped highlightOnHover>
                     <Table.Caption>Players on the selected team</Table.Caption>
                     <Table.Thead>
@@ -535,7 +536,7 @@ export function PlayersPage(): JSX.Element {
                           <Table.Td>{entry.name}</Table.Td>
                           <Table.Td>{entry.jerseyNumber}</Table.Td>
                           <Table.Td>
-                            <Group gap="xs">
+                            <Group gap="xs" wrap="nowrap">
                               <Button
                                 size="xs"
                                 variant="light"
@@ -559,6 +560,7 @@ export function PlayersPage(): JSX.Element {
                       ))}
                     </Table.Tbody>
                   </Table>
+                  </Table.ScrollContainer>
                 ) : null}
               </Stack>
             </section>

@@ -325,6 +325,7 @@ export function TeamsPage(): JSX.Element {
                 ) : null}
 
                 {!loading && error === null && items.length > 0 ? (
+                  <Table.ScrollContainer minWidth={480} type="native">
                   <Table striped highlightOnHover>
                     <Table.Caption>Teams in the selected season</Table.Caption>
                     <Table.Thead>
@@ -338,7 +339,7 @@ export function TeamsPage(): JSX.Element {
                         <Table.Tr key={team.id}>
                           <Table.Td>{team.name}</Table.Td>
                           <Table.Td>
-                            <Group gap="xs">
+                            <Group gap="xs" wrap="nowrap">
                               <Button
                                 size="xs"
                                 variant="light"
@@ -368,6 +369,7 @@ export function TeamsPage(): JSX.Element {
                       ))}
                     </Table.Tbody>
                   </Table>
+                  </Table.ScrollContainer>
                 ) : null}
               </Stack>
             </section>

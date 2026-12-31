@@ -302,6 +302,7 @@ export function SeasonsPage(): JSX.Element {
                 ) : null}
 
                 {!loading && error === null && items.length > 0 ? (
+                  <Table.ScrollContainer minWidth={480} type="native">
                   <Table striped highlightOnHover>
                     <Table.Caption>Seasons in the selected league</Table.Caption>
                     <Table.Thead>
@@ -317,8 +318,8 @@ export function SeasonsPage(): JSX.Element {
                       {items.map((season) => (
                         <Table.Tr key={season.id}>
                           <Table.Td>{season.name}</Table.Td>
-                          <Table.Td>{season.startDate}</Table.Td>
-                          <Table.Td>{season.endDate}</Table.Td>
+                          <Table.Td>{season.startDate.slice(0, 10)}</Table.Td>
+                          <Table.Td>{season.endDate.slice(0, 10)}</Table.Td>
                           <Table.Td>{season.closed ? 'Yes' : 'No'}</Table.Td>
                           <Table.Td>
                             <Button
@@ -335,6 +336,7 @@ export function SeasonsPage(): JSX.Element {
                       ))}
                     </Table.Tbody>
                   </Table>
+                  </Table.ScrollContainer>
                 ) : null}
               </Stack>
             </section>

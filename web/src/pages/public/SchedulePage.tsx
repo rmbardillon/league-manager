@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Public schedule view (Req 10.1, 10.6).
  *
  * Lists a Season's scheduled Games — ordered by date then start time by the
@@ -10,7 +10,7 @@
  * rather than an error.
  */
 import { useSearchParams } from 'react-router-dom';
-import { Card, Stack, Table, Title } from '@mantine/core';
+import { Card, Group, Stack, Table, Text, Title } from '@mantine/core';
 import { publicApi, type SchedulePayload } from '../../api/index.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { PublicSeasonSelect } from '../../components/PublicSeasonSelect.js';
@@ -49,7 +49,24 @@ export function SchedulePage(): JSX.Element {
         )}
 
         {data && data.games.length > 0 && (
-          <Card withBorder radius="md" padding={0} className={pageClasses.tableCard}>
+          // Phones: one stacked card per game, matchup first.
+          <Stack gap="xs" hiddenFrom="sm" aria-label="Scheduled games">
+            {data.games.map((game) => (
+              <Card key={game.gameId} withBorder padding="sm" className={pageClasses.gameCard}>
+                <Text size="xs" c="dimmed" fw={700} tt="uppercase">
+                  {[game.date, game.startTime ?? 'Time TBD', game.venue ?? 'Venue TBD'].join(' · ')}
+                </Text>
+                <Group justify="space-between" wrap="nowrap" mt={4}>
+                  <Text fw={700}>{game.homeTeamName || game.homeTeamId}</Text>
+                  <Text size="xs" c="dimmed">vs</Text>
+                  <Text fw={700} ta="right">{game.awayTeamName || game.awayTeamId}</Text>
+                </Group>
+              </Card>
+            ))}
+          </Stack>
+        )}
+        {data && data.games.length > 0 && (
+          <Card withBorder radius="md" padding={0} className={pageClasses.tableCard} visibleFrom="sm">
             <Table.ScrollContainer minWidth={640}>
               <Table>
                 <Table.Thead>

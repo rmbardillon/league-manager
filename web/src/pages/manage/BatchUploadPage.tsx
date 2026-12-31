@@ -224,6 +224,7 @@ export function BatchUploadPage(): JSX.Element {
             <Stack gap="sm">
               <Text size="sm">{errorMessage}</Text>
               {invalidRows !== null && invalidRows.length > 0 ? (
+                <Table.ScrollContainer minWidth={480} type="native">
                 <Table withTableBorder>
                   <Table.Thead>
                     <Table.Tr>
@@ -243,6 +244,7 @@ export function BatchUploadPage(): JSX.Element {
                     ))}
                   </Table.Tbody>
                 </Table>
+                </Table.ScrollContainer>
               ) : null}
             </Stack>
           </Alert>

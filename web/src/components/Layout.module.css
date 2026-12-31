@@ -137,3 +137,67 @@ a:focus-visible,
 .appMain {
   background: light-dark(#f2f2f2, var(--mantine-color-dark-8));
 }
+
+/* ---------------------------------------------------------------------------
+   Phone widths (< 48em): the inline nav collapses behind a menu button.
+   --------------------------------------------------------------------------- */
+.burger {
+  display: none;
+}
+
+.mobileNavWrap {
+  display: none;
+}
+
+.mobileNav {
+  display: flex;
+  flex-direction: column;
+  padding: rem(4px) 0 rem(12px);
+  border-top: rem(1px) solid var(--mantine-color-dark-5);
+}
+
+.mobileLink {
+  padding: rem(12px) var(--mantine-spacing-md);
+  border-left: rem(4px) solid transparent;
+  font-family: var(--mantine-font-family-headings);
+  font-size: rem(16px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: rem(0.5px);
+  text-decoration: none;
+  color: var(--mantine-color-gray-4);
+}
+
+.mobileLink:hover {
+  color: #fff;
+  background: var(--mantine-color-dark-7);
+}
+
+.mobileLinkActive,
+.mobileLinkActive:hover {
+  color: #fff;
+  border-left-color: var(--mantine-color-nba-red-6);
+}
+
+@media (max-width: 48em) {
+  .nav {
+    display: none;
+  }
+
+  .burger {
+    display: block;
+  }
+
+  .mobileNavWrap {
+    display: block;
+  }
+
+  .headerInner {
+    justify-content: space-between;
+    gap: var(--mantine-spacing-sm);
+  }
+
+  .main {
+    padding-block: var(--mantine-spacing-md);
+  }
+}

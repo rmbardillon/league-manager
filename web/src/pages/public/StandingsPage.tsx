@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Public standings view (Req 10.4, 10.5, 10.6).
  *
  * Lists a Season's Standings — each row's rank, Team, wins, and losses. Open
@@ -54,7 +54,7 @@ export function StandingsPage(): JSX.Element {
               </Badge>
             )}
             <Card withBorder radius="md" padding={0} className={pageClasses.tableCard}>
-              <Table.ScrollContainer minWidth={520}>
+              <Table.ScrollContainer minWidth={300} type="native">
                 <Table>
                   <Table.Thead>
                     <Table.Tr>

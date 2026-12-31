@@ -303,7 +303,7 @@ export function PlayersRegistryPage(): JSX.Element {
                         <Table.Tr key={player.id}>
                           <Table.Td>{player.name}</Table.Td>
                           <Table.Td>
-                            <Group gap="xs">
+                            <Group gap="xs" wrap="nowrap">
                               <Button
                                 size="xs"
                                 variant="light"
