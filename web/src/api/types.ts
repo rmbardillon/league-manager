@@ -168,7 +168,11 @@ export interface CreatePlayerRequest {
 export interface PlayerHistoryEntry {
   assignmentId: string;
   teamId: string;
+  /** Display name of the Team (empty if the Team no longer exists). */
+  teamName: string;
   seasonId: string;
+  /** Display name of the Season (empty if it cannot be resolved). */
+  seasonName: string;
   jerseyNumber: number;
 }
 

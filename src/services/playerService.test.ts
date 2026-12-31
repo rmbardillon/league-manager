@@ -42,6 +42,7 @@ import type {
 import {
   playerRepository,
   rosterAssignmentRepository,
+  seasonRepository,
   teamRepository,
   type Executor,
 } from '../repositories/index.js';
@@ -591,9 +592,17 @@ describe('Property 9: player history shape', () => {
               const seasonId = seasonByTeam.get(tid);
               return seasonId === undefined
                 ? null
-                : makeTeam({ id: tid, seasonId });
+                : makeTeam({ id: tid, seasonId, name: `team-${tid}` });
             },
           );
+          vi.spyOn(seasonRepository, 'findById').mockImplementation(async (sid) => ({
+            id: sid,
+            leagueId: 'l-1',
+            name: `season-${sid}`,
+            startDate: new Date(0),
+            endDate: new Date(1),
+            closed: false,
+          }));
 
           const history = await playerService.getPlayerHistory(playerId, ex);
 
@@ -604,13 +613,17 @@ describe('Property 9: player history shape', () => {
               'assignmentId',
               'jerseyNumber',
               'seasonId',
+              'seasonName',
               'teamId',
+              'teamName',
             ]);
             const a = assignments[i]!;
             expect(entry.assignmentId).toBe(a.id);
             expect(entry.teamId).toBe(a.teamId);
             expect(entry.jerseyNumber).toBe(a.jerseyNumber);
             expect(entry.seasonId).toBe(seasonByTeam.get(a.teamId));
+            expect(entry.teamName).toBe(`team-${a.teamId}`);
+            expect(entry.seasonName).toBe(`season-${entry.seasonId}`);
           });
         },
       ),

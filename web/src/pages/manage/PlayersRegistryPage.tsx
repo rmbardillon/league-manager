@@ -415,8 +415,8 @@ export function PlayersRegistryPage(): JSX.Element {
               <Table.Tbody>
                 {history.map((entry) => (
                   <Table.Tr key={entry.assignmentId}>
-                    <Table.Td>{entry.teamId}</Table.Td>
-                    <Table.Td>{entry.seasonId}</Table.Td>
+                    <Table.Td>{entry.teamName || entry.teamId}</Table.Td>
+                    <Table.Td>{entry.seasonName || entry.seasonId}</Table.Td>
                     <Table.Td>{entry.jerseyNumber}</Table.Td>
                   </Table.Tr>
                 ))}

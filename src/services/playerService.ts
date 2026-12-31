@@ -48,6 +48,7 @@ import type {
 import {
   playerRepository,
   rosterAssignmentRepository,
+  seasonRepository,
   teamRepository,
   withTransaction,
   type Executor,
@@ -569,7 +570,8 @@ export const playerService = {
    * Lists the Player's roster assignments via
    * `rosterAssignmentRepository.listByPlayer`, then resolves each assignment's
    * Team to its `seasonId` via `teamRepository.findById`, yielding
-   * `{ assignmentId, teamId, seasonId, jerseyNumber }` per assignment.
+   * `{ assignmentId, teamId, teamName, seasonId, seasonName, jerseyNumber }`
+   * per assignment.
    *
    * This is a read; per the design, exposure is decided by the route, so no
    * authorization gate is applied here.
@@ -585,10 +587,13 @@ export const playerService = {
     return Promise.all(
       assignments.map(async (assignment): Promise<PlayerHistoryEntry> => {
         const team = await teamRepository.findById(assignment.teamId, ex);
+        const season = team ? await seasonRepository.findById(team.seasonId, ex) : null;
         return {
           assignmentId: assignment.id,
           teamId: assignment.teamId,
+          teamName: team?.name ?? '',
           seasonId: team?.seasonId ?? '',
+          seasonName: season?.name ?? '',
           jerseyNumber: assignment.jerseyNumber,
         };
       }),
