@@ -107,6 +107,8 @@ export function SchedulePage(): JSX.Element {
   const [seasonId, setSeasonId] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  /** Confirmation shown when submitting with games that lack venue/time. */
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [busyRow, setBusyRow] = useState<string | null>(null);
   const [applyingAll, setApplyingAll] = useState(false);
   const [venueTarget, setVenueTarget] = useState<GameSummary | null>(null);
@@ -390,8 +392,18 @@ export function SchedulePage(): JSX.Element {
   const unassignedDrafts = draftGames.filter((g) => g.venue === null || g.startTime === null).length;
   const hasSeason = seasonId !== null;
 
+  /** Submit directly, or ask first when some draft games have no venue/time. */
+  function requestSubmit(): void {
+    if (unassignedDrafts > 0) {
+      setConfirmSubmit(true);
+      return;
+    }
+    handleSubmit();
+  }
+
   function handleSubmit(): void {
     if (seasonId === null) return;
+    setConfirmSubmit(false);
     setSubmitting(true);
     scheduleApi
       .submit(seasonId)
@@ -621,18 +633,15 @@ export function SchedulePage(): JSX.Element {
                 <Stack gap="sm">
                   <Group justify="space-between" align="flex-end">
                     <Title id="draft-list-heading" order={3}>Draft games (not submitted)</Title>
-                    <Button
-                      onClick={handleSubmit}
-                      loading={submitting}
-                      disabled={unassignedDrafts > 0}
-                    >
+                    <Button onClick={requestSubmit} loading={submitting}>
                       Submit schedule
                     </Button>
                   </Group>
                   {unassignedDrafts > 0 ? (
                     <Text size="sm" c="dimmed">
-                      Assign a venue and start time to all {unassignedDrafts} unassigned draft
-                      game(s) before submitting.
+                      {unassignedDrafts} draft game(s) have no venue or start time. You can
+                      submit now and set them later from the official schedule; until then
+                      they show as TBD.
                     </Text>
                   ) : null}
                   {renderEditableTable(draftGames)}
@@ -664,6 +673,28 @@ export function SchedulePage(): JSX.Element {
           <Text role="status" c="dimmed">Select a league and a season to view and edit its schedule.</Text>
         )}
       </Stack>
+
+      {/* Confirm submitting with unassigned venue/time (optional assignment). */}
+      <Modal
+        opened={confirmSubmit}
+        onClose={() => setConfirmSubmit(false)}
+        title="Submit without venue and time?"
+      >
+        <Stack gap="sm">
+          <Text size="sm">
+            {unassignedDrafts} game(s) have no venue or start time. They will be published
+            as TBD, and you can set them later with Venue/time on the official schedule.
+          </Text>
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => setConfirmSubmit(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSubmit} loading={submitting}>
+              Submit anyway
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
 
       {/* Venue/time modal (routes to assign for drafts, reschedule for official). */}
       <Modal opened={venueTarget !== null} onClose={closeVenue} title="Set venue and time">
