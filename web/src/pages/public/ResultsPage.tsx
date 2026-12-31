@@ -15,6 +15,7 @@ import {
   type PublicSeasonChangeMeta,
 } from '../../components/PublicSeasonSelect.js';
 import { EmptyMessage, ErrorMessage, LoadingIndicator } from '../../components/Feedback.js';
+import { TeamLink } from '../../components/TeamLink.js';
 import pageClasses from './PublicPage.module.css';
 
 /** Format an ISO timestamp as a local calendar date for display. */
@@ -114,9 +115,9 @@ export function ResultsPage(): JSX.Element {
                 <Table.Tbody>
                   {data.games.map((game) => (
                     <Table.Tr key={game.gameId}>
-                      <Table.Td>{game.homeTeamName || game.homeTeamId}</Table.Td>
+                      <Table.Td><TeamLink teamId={game.homeTeamId} name={game.homeTeamName} /></Table.Td>
                       <Table.Td fw={700}>{game.homeScore}</Table.Td>
-                      <Table.Td>{game.awayTeamName || game.awayTeamId}</Table.Td>
+                      <Table.Td><TeamLink teamId={game.awayTeamId} name={game.awayTeamName} /></Table.Td>
                       <Table.Td fw={700}>{game.awayScore}</Table.Td>
                       <Table.Td>{formatDate(game.completedAt)}</Table.Td>
                       <Table.Td>

@@ -14,6 +14,7 @@ import {
   type PublicSeasonChangeMeta,
 } from '../../components/PublicSeasonSelect.js';
 import { EmptyMessage, ErrorMessage, LoadingIndicator } from '../../components/Feedback.js';
+import { TeamLink } from '../../components/TeamLink.js';
 import pageClasses from './PublicPage.module.css';
 
 export function StandingsPage(): JSX.Element {
@@ -73,7 +74,7 @@ export function StandingsPage(): JSX.Element {
                     {data.standings.map((row) => (
                       <Table.Tr key={row.teamId}>
                         <Table.Td fw={700}>{row.rank}</Table.Td>
-                        <Table.Td>{row.teamName || row.teamId}</Table.Td>
+                        <Table.Td><TeamLink teamId={row.teamId} name={row.teamName} /></Table.Td>
                         <Table.Td>{row.wins}</Table.Td>
                         <Table.Td>{row.losses}</Table.Td>
                       </Table.Tr>

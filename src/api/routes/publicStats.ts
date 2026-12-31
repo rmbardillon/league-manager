@@ -158,6 +158,7 @@ export interface PlayerGameLogEntry {
 export interface PlayerSeasonSummary {
   seasonId: string;
   seasonName: string;
+  teamId: string | null;
   teamName: string;
   gamesPlayed: number;
   totals: StatLine;
@@ -241,6 +242,7 @@ export async function buildPlayerProfile(playerId: string, ex: Executor): Promis
       {
         seasonId: g.seasonId,
         seasonName: g.seasonName,
+        teamId: g.teamId,
         teamName: g.teamName,
         gamesPlayed: 0,
         totals: emptyStatLine(),
@@ -268,5 +270,211 @@ export async function buildPlayerProfile(playerId: string, ex: Executor): Promis
     games,
     careerGamesPlayed: games.length,
     careerTotals,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Teams
+// ---------------------------------------------------------------------------
+
+/** A team's results in its Season's completed games. */
+export interface TeamRecord {
+  gamesPlayed: number;
+  wins: number;
+  losses: number;
+  pointsFor: number;
+  pointsAgainst: number;
+}
+
+const emptyRecord = (): TeamRecord => ({
+  gamesPlayed: 0,
+  wins: 0,
+  losses: 0,
+  pointsFor: 0,
+  pointsAgainst: 0,
+});
+
+/** Win/loss records for every team, from completed official games (pure-ish). */
+async function seasonRecords(
+  games: Game[],
+  ex: Executor,
+): Promise<Map<string, TeamRecord>> {
+  const records = new Map<string, TeamRecord>();
+  const rec = (id: string) => {
+    if (!records.has(id)) records.set(id, emptyRecord());
+    return records.get(id)!;
+  };
+  for (const game of games.filter(isCountedGame)) {
+    const score = await scoreRepository.findByGame(game.id, ex);
+    if (!score) continue;
+    const home = rec(game.homeTeamId);
+    const away = rec(game.awayTeamId);
+    home.gamesPlayed += 1;
+    away.gamesPlayed += 1;
+    home.pointsFor += score.homeScore;
+    home.pointsAgainst += score.awayScore;
+    away.pointsFor += score.awayScore;
+    away.pointsAgainst += score.homeScore;
+    if (score.homeScore > score.awayScore) {
+      home.wins += 1;
+      away.losses += 1;
+    } else if (score.awayScore > score.homeScore) {
+      away.wins += 1;
+      home.losses += 1;
+    }
+  }
+  return records;
+}
+
+export interface SeasonTeamsRow {
+  teamId: string;
+  name: string;
+  rosterSize: number;
+  record: TeamRecord;
+}
+
+export interface SeasonTeamsPayload {
+  seasonId: string;
+  seasonName: string;
+  teams: SeasonTeamsRow[];
+  message?: string;
+}
+
+/** Every team in a Season with its record, alphabetically. */
+export async function buildSeasonTeams(seasonId: string, ex: Executor): Promise<SeasonTeamsPayload> {
+  const season = await seasonRepository.findById(seasonId, ex);
+  if (!season) throw new NotFoundError('The specified Season does not exist.', { seasonId });
+  const [teams, games] = await Promise.all([
+    teamRepository.listBySeason(seasonId, ex),
+    gameRepository.listBySeason(seasonId, ex),
+  ]);
+  const records = await seasonRecords(games, ex);
+  const rows: SeasonTeamsRow[] = [];
+  for (const team of teams) {
+    rows.push({
+      teamId: team.id,
+      name: team.name,
+      rosterSize: (await rosterAssignmentRepository.listByTeam(team.id, ex)).length,
+      record: records.get(team.id) ?? emptyRecord(),
+    });
+  }
+  rows.sort((a, b) => a.name.localeCompare(b.name));
+  const payload: SeasonTeamsPayload = { seasonId, seasonName: season.name, teams: rows };
+  if (rows.length === 0) payload.message = 'No teams are registered for this Season yet.';
+  return payload;
+}
+
+export interface TeamPlayerRow {
+  playerId: string;
+  name: string;
+  jerseyNumber: number;
+  gamesPlayed: number;
+  totals: StatLine;
+}
+
+export interface TeamGameEntry {
+  gameId: string;
+  /** ISO date (YYYY-MM-DD). */
+  date: string;
+  startTime: string | null;
+  venue: string | null;
+  opponentId: string;
+  opponentName: string;
+  home: boolean;
+  status: 'scheduled' | 'completed';
+  teamScore: number | null;
+  opponentScore: number | null;
+}
+
+export interface TeamPagePayload {
+  teamId: string;
+  name: string;
+  seasonId: string;
+  seasonName: string;
+  record: TeamRecord;
+  /** Rostered players with their season stats; players who have not played have 0 GP. */
+  players: TeamPlayerRow[];
+  /** Sum of the players' season totals. */
+  totals: StatLine;
+  /** The team's official, non-cancelled games in date order. */
+  games: TeamGameEntry[];
+}
+
+/** A team's page: record, roster with season stats, and its games. */
+export async function buildTeamPage(teamId: string, ex: Executor): Promise<TeamPagePayload> {
+  const team = await teamRepository.findById(teamId, ex);
+  if (!team) throw new NotFoundError('The specified Team does not exist.', { teamId });
+  const [season, teams, games, roster] = await Promise.all([
+    seasonRepository.findById(team.seasonId, ex),
+    teamRepository.listBySeason(team.seasonId, ex),
+    gameRepository.listBySeason(team.seasonId, ex),
+    playerService.getTeamRoster(teamId, ex),
+  ]);
+  const teamName = new Map(teams.map((t) => [t.id, t.name]));
+  const record = (await seasonRecords(games, ex)).get(teamId) ?? emptyRecord();
+
+  const rosterIds = new Set(roster.map((r) => r.playerId));
+  const perPlayer = new Map<string, { games: Set<string>; totals: StatLine }>();
+  const teamGames = games.filter(
+    (g) => (g.homeTeamId === teamId || g.awayTeamId === teamId) && g.scheduleState === 'official',
+  );
+  for (const game of teamGames.filter(isCountedGame)) {
+    for (const stat of await statisticRepository.listByGame(game.id, ex)) {
+      if (!rosterIds.has(stat.playerId)) continue;
+      const row = perPlayer.get(stat.playerId) ?? { games: new Set<string>(), totals: emptyStatLine() };
+      row.games.add(game.id);
+      row.totals[stat.type] += stat.value;
+      perPlayer.set(stat.playerId, row);
+    }
+  }
+
+  const players: TeamPlayerRow[] = roster.map((r) => {
+    const row = perPlayer.get(r.playerId);
+    return {
+      playerId: r.playerId,
+      name: r.name,
+      jerseyNumber: r.jerseyNumber,
+      gamesPlayed: row?.games.size ?? 0,
+      totals: row?.totals ?? emptyStatLine(),
+    };
+  });
+  players.sort(
+    (a, b) =>
+      (b.gamesPlayed ? b.totals.Points / b.gamesPlayed : -1) -
+        (a.gamesPlayed ? a.totals.Points / a.gamesPlayed : -1) ||
+      a.jerseyNumber - b.jerseyNumber,
+  );
+  const totals = emptyStatLine();
+  for (const p of players) addInto(totals, p.totals);
+
+  const entries: TeamGameEntry[] = [];
+  for (const game of teamGames.filter((g) => g.status !== 'cancelled')) {
+    const home = game.homeTeamId === teamId;
+    const opponentId = home ? game.awayTeamId : game.homeTeamId;
+    const score = game.status === 'completed' ? await scoreRepository.findByGame(game.id, ex) : null;
+    entries.push({
+      gameId: game.id,
+      date: isoDate(game.date),
+      startTime: game.startTime,
+      venue: game.venue,
+      opponentId,
+      opponentName: teamName.get(opponentId) ?? '',
+      home,
+      status: game.status === 'completed' ? 'completed' : 'scheduled',
+      teamScore: score ? (home ? score.homeScore : score.awayScore) : null,
+      opponentScore: score ? (home ? score.awayScore : score.homeScore) : null,
+    });
+  }
+  entries.sort((a, b) => a.date.localeCompare(b.date) || (a.startTime ?? '').localeCompare(b.startTime ?? ''));
+
+  return {
+    teamId,
+    name: team.name,
+    seasonId: team.seasonId,
+    seasonName: season?.name ?? '',
+    record,
+    players,
+    totals,
+    games: entries,
   };
 }

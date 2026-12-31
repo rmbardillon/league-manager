@@ -34,6 +34,7 @@ import {
 } from '../../components/PublicSeasonSelect.js';
 import { EmptyMessage, ErrorMessage, LoadingIndicator } from '../../components/Feedback.js';
 import { STAT_COLUMNS, formatStat, statValue, type StatMode } from './statFormat.js';
+import { TeamLink } from '../../components/TeamLink.js';
 import pageClasses from './PublicPage.module.css';
 import classes from './BoxScorePage.module.css';
 
@@ -167,7 +168,7 @@ export function StatsPage(): JSX.Element {
                         </Anchor>
                       </Table.Td>
                       <Table.Td>
-                        <Text size="sm" c="dimmed" span>{row.teamName || '—'}</Text>
+                        <Text size="sm" span><TeamLink teamId={row.teamId} name={row.teamName} /></Text>
                       </Table.Td>
                       <Table.Td className={classes.num}>{row.gamesPlayed}</Table.Td>
                       {STAT_COLUMNS.map((c) => (

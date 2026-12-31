@@ -37,6 +37,8 @@ import { ResultsPage } from './pages/public/ResultsPage.js';
 import { BoxScorePage } from './pages/public/BoxScorePage.js';
 import { StatsPage } from './pages/public/StatsPage.js';
 import { PlayerPage } from './pages/public/PlayerPage.js';
+import { TeamsPage as PublicTeamsPage } from './pages/public/TeamsPage.js';
+import { TeamPage } from './pages/public/TeamPage.js';
 import { StandingsPage } from './pages/public/StandingsPage.js';
 import { AwardsPage } from './pages/public/AwardsPage.js';
 import { ManageHome } from './pages/manage/ManageHome.js';
@@ -62,6 +64,8 @@ export function AppRoutes(): JSX.Element {
         <Route path="results" element={<ResultsPage />} />
         <Route path="results/:gameId" element={<BoxScorePage />} />
         <Route path="standings" element={<StandingsPage />} />
+        <Route path="teams" element={<PublicTeamsPage />} />
+        <Route path="teams/:teamId" element={<TeamPage />} />
         <Route path="stats" element={<StatsPage />} />
         <Route path="players/:playerId" element={<PlayerPage />} />
         <Route path="awards" element={<AwardsPage />} />

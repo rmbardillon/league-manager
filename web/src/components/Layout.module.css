@@ -139,7 +139,8 @@ a:focus-visible,
 }
 
 /* ---------------------------------------------------------------------------
-   Below 56em the inline nav (6 links + wordmark) no longer fits on one row,
+   Below 64em the inline nav (7 links + wordmark, plus Admin and the username
+   when signed in) no longer fits on one row,
    so it collapses behind a menu button.
    --------------------------------------------------------------------------- */
 .burger {
@@ -180,7 +181,7 @@ a:focus-visible,
   border-left-color: var(--mantine-color-nba-red-6);
 }
 
-@media (max-width: 56em) {
+@media (max-width: 64em) {
   .nav {
     display: none;
   }

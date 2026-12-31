@@ -348,6 +348,64 @@ export interface BoxScorePayload {
   away: BoxScoreTeam;
 }
 
+/** A team's results in its Season's completed games. */
+export interface TeamRecord {
+  gamesPlayed: number;
+  wins: number;
+  losses: number;
+  pointsFor: number;
+  pointsAgainst: number;
+}
+
+/** One row of `GET /public/seasons/:id/teams`. */
+export interface SeasonTeamsRow {
+  teamId: string;
+  name: string;
+  rosterSize: number;
+  record: TeamRecord;
+}
+
+export interface SeasonTeamsPayload {
+  seasonId: string;
+  seasonName: string;
+  teams: SeasonTeamsRow[];
+  message?: string;
+}
+
+export interface TeamPlayerRow {
+  playerId: string;
+  name: string;
+  jerseyNumber: number;
+  gamesPlayed: number;
+  totals: BoxScoreLine;
+}
+
+export interface TeamGameEntry {
+  gameId: string;
+  /** ISO date (YYYY-MM-DD). */
+  date: string;
+  startTime: string | null;
+  venue: string | null;
+  opponentId: string;
+  opponentName: string;
+  home: boolean;
+  status: 'scheduled' | 'completed';
+  teamScore: number | null;
+  opponentScore: number | null;
+}
+
+/** `GET /public/teams/:teamId` - record, roster with stats, and games. */
+export interface TeamPagePayload {
+  teamId: string;
+  name: string;
+  seasonId: string;
+  seasonName: string;
+  record: TeamRecord;
+  players: TeamPlayerRow[];
+  totals: BoxScoreLine;
+  games: TeamGameEntry[];
+}
+
 /** One player's season line (`GET /public/seasons/:id/player-stats`). */
 export interface SeasonPlayerStatsRow {
   playerId: string;
@@ -385,6 +443,7 @@ export interface PlayerGameLogEntry {
 export interface PlayerSeasonSummary {
   seasonId: string;
   seasonName: string;
+  teamId: string | null;
   teamName: string;
   gamesPlayed: number;
   totals: BoxScoreLine;

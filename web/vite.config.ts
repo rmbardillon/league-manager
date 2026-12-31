@@ -28,7 +28,18 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: Object.fromEntries(
-      apiPrefixes.map((prefix) => [prefix, { target: apiTarget, changeOrigin: true }]),
+      apiPrefixes.map((prefix) => [
+        prefix,
+        {
+          target: apiTarget,
+          changeOrigin: true,
+          // Some SPA pages share a prefix with the API (/players/:id,
+          // /teams/:id). A browser page load (Accept: text/html) gets the app;
+          // fetch() calls from the app still go to the API.
+          bypass: (req: { headers: { accept?: string } }) =>
+            req.headers.accept?.includes('text/html') ? '/index.html' : undefined,
+        },
+      ]),
     ),
   },
   test: {

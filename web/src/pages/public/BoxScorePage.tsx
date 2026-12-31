@@ -16,6 +16,7 @@ import {
 } from '../../api/index.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { ErrorMessage, LoadingIndicator } from '../../components/Feedback.js';
+import { TeamLink } from '../../components/TeamLink.js';
 import classes from './BoxScorePage.module.css';
 
 const COLUMNS: { type: StatisticType; label: string; title: string }[] = [
@@ -44,7 +45,7 @@ function TeamTable({ team }: { team: BoxScoreTeam }): JSX.Element {
   return (
     <Card withBorder padding={0} className={classes.teamCard}>
       <Title order={3} id={headingId} className={classes.teamName}>
-        {team.teamName}
+        <TeamLink teamId={team.teamId} name={team.teamName} />
       </Title>
       {/* Native scrolling: no reserved scrollbar strip under the totals row. */}
       <Table.ScrollContainer minWidth={560} type="native">
@@ -126,14 +127,14 @@ function ScoreHeader({ data }: { data: BoxScorePayload }): JSX.Element {
         <Text className={classes.final}>Final</Text>
         <Group gap="xl" justify="center" wrap="nowrap" className={classes.scoreline}>
           <Stack gap={0} align="flex-end" className={classes.side}>
-            <Text className={classes.headerTeam}>{data.home.teamName}</Text>
+            <Text className={classes.headerTeam}><TeamLink teamId={data.home.teamId} name={data.home.teamName} /></Text>
             <Text size="xs" c="dimmed">Home</Text>
           </Stack>
           <Text className={`${classes.score} ${homeWon ? '' : classes.loser}`}>{data.home.score}</Text>
           <Text className={classes.dash}>–</Text>
           <Text className={`${classes.score} ${awayWon ? '' : classes.loser}`}>{data.away.score}</Text>
           <Stack gap={0} align="flex-start" className={classes.side}>
-            <Text className={classes.headerTeam}>{data.away.teamName}</Text>
+            <Text className={classes.headerTeam}><TeamLink teamId={data.away.teamId} name={data.away.teamName} /></Text>
             <Text size="xs" c="dimmed">Away</Text>
           </Stack>
         </Group>

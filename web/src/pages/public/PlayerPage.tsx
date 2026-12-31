@@ -22,6 +22,7 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { EmptyMessage, ErrorMessage, LoadingIndicator } from '../../components/Feedback.js';
 import { STAT_COLUMNS, formatDay, formatStat, statValue, type StatMode } from './statFormat.js';
 import pageClasses from './PublicPage.module.css';
+import { TeamLink } from '../../components/TeamLink.js';
 import classes from './BoxScorePage.module.css';
 
 function StatCells({ totals, games, mode }: { totals: BoxScoreLine; games: number; mode: StatMode }): JSX.Element {
@@ -78,7 +79,7 @@ export function PlayerPage(): JSX.Element {
               <Group gap="xs">
                 {data.teams.map((t) => (
                   <Badge key={`${t.teamId}`} variant="light" color="nba-blue" size="lg" radius="xs">
-                    #{t.jerseyNumber} · {t.teamName} · {t.seasonName}
+                    #{t.jerseyNumber} · <TeamLink teamId={t.teamId} name={t.teamName} /> · {t.seasonName}
                   </Badge>
                 ))}
               </Group>
@@ -118,7 +119,7 @@ export function PlayerPage(): JSX.Element {
                         {data.seasons.map((s) => (
                           <Table.Tr key={s.seasonId}>
                             <Table.Td>{s.seasonName}</Table.Td>
-                            <Table.Td>{s.teamName || '—'}</Table.Td>
+                            <Table.Td><TeamLink teamId={s.teamId} name={s.teamName} /></Table.Td>
                             <Table.Td className={classes.num}>{s.gamesPlayed}</Table.Td>
                             <StatCells totals={s.totals} games={s.gamesPlayed} mode={mode} />
                           </Table.Tr>
@@ -166,9 +167,9 @@ export function PlayerPage(): JSX.Element {
                                 )}
                               </Table.Td>
                               <Table.Td>
-                                {g.teamName || '—'}{' '}
+                                <TeamLink teamId={g.teamId} name={g.teamName} />{' '}
                                 <Text span c="dimmed" size="sm">{g.home === false ? '@' : 'vs'}</Text>{' '}
-                                {g.opponentName || '—'}
+                                <TeamLink teamId={g.opponentId} name={g.opponentName} />
                               </Table.Td>
                               <Table.Td>
                                 <Anchor

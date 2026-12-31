@@ -31,6 +31,8 @@ import type {
   BoxScorePayload,
   PlayerProfilePayload,
   SeasonPlayerStatsPayload,
+  SeasonTeamsPayload,
+  TeamPagePayload,
   CreateGameRequest,
   EditDraftGameRequest,
   GameDetail,
@@ -131,6 +133,19 @@ export const publicApi = {
       `/public/seasons/${encodeURIComponent(seasonId)}/standings`,
       { signal },
     );
+  },
+
+  /** Every team in a Season with its record, alphabetically. */
+  seasonTeams(seasonId: string, signal?: AbortSignal): Promise<SeasonTeamsPayload> {
+    return request<SeasonTeamsPayload>(
+      `/public/seasons/${encodeURIComponent(seasonId)}/teams`,
+      { signal },
+    );
+  },
+
+  /** A team's record, roster with season stats, and games. */
+  team(teamId: string, signal?: AbortSignal): Promise<TeamPagePayload> {
+    return request<TeamPagePayload>(`/public/teams/${encodeURIComponent(teamId)}`, { signal });
   },
 
   /** Every player's games played and season totals, by points per game. */

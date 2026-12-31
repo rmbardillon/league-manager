@@ -18,6 +18,7 @@ import {
   type PublicSeasonChangeMeta,
 } from '../../components/PublicSeasonSelect.js';
 import { EmptyMessage, ErrorMessage, LoadingIndicator } from '../../components/Feedback.js';
+import { TeamLink } from '../../components/TeamLink.js';
 import pageClasses from './PublicPage.module.css';
 
 export function SchedulePage(): JSX.Element {
@@ -62,9 +63,9 @@ export function SchedulePage(): JSX.Element {
                   {[game.date, game.startTime ?? 'Time TBD', game.venue ?? 'Venue TBD'].join(' · ')}
                 </Text>
                 <Group justify="space-between" wrap="nowrap" mt={4}>
-                  <Text fw={700}>{game.homeTeamName || game.homeTeamId}</Text>
+                  <Text fw={700}><TeamLink teamId={game.homeTeamId} name={game.homeTeamName} /></Text>
                   <Text size="xs" c="dimmed">vs</Text>
-                  <Text fw={700} ta="right">{game.awayTeamName || game.awayTeamId}</Text>
+                  <Text fw={700} ta="right"><TeamLink teamId={game.awayTeamId} name={game.awayTeamName} /></Text>
                 </Group>
               </Card>
             ))}
@@ -89,8 +90,8 @@ export function SchedulePage(): JSX.Element {
                       <Table.Td>{game.date}</Table.Td>
                       <Table.Td>{game.startTime ?? 'TBD'}</Table.Td>
                       <Table.Td>{game.venue ?? 'TBD'}</Table.Td>
-                      <Table.Td>{game.homeTeamName || game.homeTeamId}</Table.Td>
-                      <Table.Td>{game.awayTeamName || game.awayTeamId}</Table.Td>
+                      <Table.Td><TeamLink teamId={game.homeTeamId} name={game.homeTeamName} /></Table.Td>
+                      <Table.Td><TeamLink teamId={game.awayTeamId} name={game.awayTeamName} /></Table.Td>
                     </Table.Tr>
                   ))}
                 </Table.Tbody>
