@@ -56,6 +56,7 @@ import {
   teamRepository,
 } from '../../repositories/index.js';
 import { playerService } from '../../services/playerService.js';
+import { buildPlayerProfile, buildSeasonPlayerStats } from './publicStats.js';
 import { StandingsService } from '../../services/standingsService.js';
 
 // ---------------------------------------------------------------------------
@@ -534,6 +535,20 @@ export function createPublicRouter(db: Database): Router {
     }),
   );
 
+  router.get(
+    '/seasons/:seasonId/player-stats',
+    wrap(async (req, res) => {
+      const seasonId = paramValue(req.params.seasonId);
+      res.json(await withTransaction(db, (tx) => buildSeasonPlayerStats(seasonId, tx)));
+    }),
+  );
+  router.get(
+    '/players/:playerId',
+    wrap(async (req, res) => {
+      const playerId = paramValue(req.params.playerId);
+      res.json(await withTransaction(db, (tx) => buildPlayerProfile(playerId, tx)));
+    }),
+  );
   router.get(
     '/games/:gameId/boxscore',
     wrap(async (req, res) => {

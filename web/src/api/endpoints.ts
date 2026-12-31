@@ -29,6 +29,8 @@ import type {
   BatchUploadRequest,
   BatchUploadResult,
   BoxScorePayload,
+  PlayerProfilePayload,
+  SeasonPlayerStatsPayload,
   CreateGameRequest,
   EditDraftGameRequest,
   GameDetail,
@@ -129,6 +131,21 @@ export const publicApi = {
       `/public/seasons/${encodeURIComponent(seasonId)}/standings`,
       { signal },
     );
+  },
+
+  /** Every player's games played and season totals, by points per game. */
+  seasonPlayerStats(seasonId: string, signal?: AbortSignal): Promise<SeasonPlayerStatsPayload> {
+    return request<SeasonPlayerStatsPayload>(
+      `/public/seasons/${encodeURIComponent(seasonId)}/player-stats`,
+      { signal },
+    );
+  },
+
+  /** A player's teams, per-season summary and game log. */
+  player(playerId: string, signal?: AbortSignal): Promise<PlayerProfilePayload> {
+    return request<PlayerProfilePayload>(`/public/players/${encodeURIComponent(playerId)}`, {
+      signal,
+    });
   },
 
   /** Box score (player stats) of a completed game. */

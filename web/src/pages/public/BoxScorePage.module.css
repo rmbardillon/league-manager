@@ -117,3 +117,33 @@
     font-size: rem(16px);
   }
 }
+
+/* Shared by the Stats and Player pages */
+.rank {
+  width: rem(40px);
+  color: var(--mantine-color-dimmed);
+  font-variant-numeric: tabular-nums;
+}
+
+.sortButton {
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+}
+
+.sortButton:hover,
+.sortActive {
+  color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
+  font-weight: 700;
+}
+
+.sectionTitle {
+  font-size: rem(18px);
+  text-transform: uppercase;
+}
+
+.cardTitle {
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-md) var(--mantine-spacing-xs);
+}

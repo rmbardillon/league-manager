@@ -77,7 +77,9 @@ function TeamTable({ team }: { team: BoxScoreTeam }): JSX.Element {
               <Table.Tr key={p.playerId}>
                 <Table.Td className={classes.player}>
                   <span className={classes.jersey}>#{p.jerseyNumber}</span>
-                  {p.name}
+                  <Anchor component={Link} to={`/players/${encodeURIComponent(p.playerId)}`} inherit>
+                    {p.name}
+                  </Anchor>
                 </Table.Td>
                 {p.played ? (
                   COLUMNS.map((c) => (

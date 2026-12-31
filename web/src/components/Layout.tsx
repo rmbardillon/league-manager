@@ -46,6 +46,7 @@ const PUBLIC_LINKS: NavItem[] = [
   { to: '/schedule', label: 'Schedule' },
   { to: '/results', label: 'Results' },
   { to: '/standings', label: 'Standings' },
+  { to: '/stats', label: 'Stats' },
   { to: '/awards', label: 'Awards' },
 ];
 

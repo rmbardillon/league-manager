@@ -1,4 +1,4 @@
-﻿.skipLink {
+.skipLink {
   position: absolute;
   left: -9999px;
   top: 0;
@@ -139,7 +139,8 @@ a:focus-visible,
 }
 
 /* ---------------------------------------------------------------------------
-   Phone widths (< 48em): the inline nav collapses behind a menu button.
+   Below 56em the inline nav (6 links + wordmark) no longer fits on one row,
+   so it collapses behind a menu button.
    --------------------------------------------------------------------------- */
 .burger {
   display: none;
@@ -179,7 +180,7 @@ a:focus-visible,
   border-left-color: var(--mantine-color-nba-red-6);
 }
 
-@media (max-width: 48em) {
+@media (max-width: 56em) {
   .nav {
     display: none;
   }

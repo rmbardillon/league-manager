@@ -348,6 +348,59 @@ export interface BoxScorePayload {
   away: BoxScoreTeam;
 }
 
+/** One player's season line (`GET /public/seasons/:id/player-stats`). */
+export interface SeasonPlayerStatsRow {
+  playerId: string;
+  name: string;
+  teamId: string | null;
+  teamName: string;
+  gamesPlayed: number;
+  totals: BoxScoreLine;
+}
+
+export interface SeasonPlayerStatsPayload {
+  seasonId: string;
+  seasonName: string;
+  players: SeasonPlayerStatsRow[];
+  message?: string;
+}
+
+/** One game in a player's game log. */
+export interface PlayerGameLogEntry {
+  gameId: string;
+  seasonId: string;
+  seasonName: string;
+  /** ISO date (YYYY-MM-DD). */
+  date: string;
+  teamId: string | null;
+  teamName: string;
+  opponentId: string | null;
+  opponentName: string;
+  home: boolean | null;
+  teamScore: number | null;
+  opponentScore: number | null;
+  stats: BoxScoreLine;
+}
+
+export interface PlayerSeasonSummary {
+  seasonId: string;
+  seasonName: string;
+  teamName: string;
+  gamesPlayed: number;
+  totals: BoxScoreLine;
+}
+
+/** `GET /public/players/:playerId` - a player's profile and game log. */
+export interface PlayerProfilePayload {
+  playerId: string;
+  name: string;
+  teams: { teamId: string; teamName: string; seasonId: string; seasonName: string; jerseyNumber: number }[];
+  seasons: PlayerSeasonSummary[];
+  games: PlayerGameLogEntry[];
+  careerGamesPlayed: number;
+  careerTotals: BoxScoreLine;
+}
+
 /**
  * Field-limited public projection of a Season (`GET /public/seasons`, Req 7.4).
  * Deliberately omits management-only fields (`leagueId`, `startDate`,
