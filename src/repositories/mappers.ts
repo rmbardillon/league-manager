@@ -57,6 +57,7 @@ export function toSeason(row: SeasonRow): Season {
     startDate: row.startDate,
     endDate: row.endDate,
     closed: row.closed,
+    publicDefault: row.publicDefault,
   };
   if (row.finalStandingsSnapshot != null) {
     season.finalStandingsSnapshot = row.finalStandingsSnapshot;

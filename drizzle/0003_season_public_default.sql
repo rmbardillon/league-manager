@@ -1,0 +1,2 @@
+ALTER TABLE "seasons" ADD COLUMN "public_default" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "seasons_one_public_default_uq" ON "seasons" USING btree ("public_default") WHERE "seasons"."public_default";

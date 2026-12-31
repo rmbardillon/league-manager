@@ -27,6 +27,7 @@ function season(id: string, start: string, end: string, closed = false): SeasonS
   return {
     id,
     name: id,
+    publicDefault: false,
     startDate: `${start}T00:00:00.000Z`,
     endDate: `${end}T00:00:00.000Z`,
     closed,

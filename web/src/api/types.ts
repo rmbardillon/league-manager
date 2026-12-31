@@ -81,6 +81,8 @@ export interface SeasonSummary {
   /** ISO date (YYYY-MM-DD). */
   endDate: string;
   closed: boolean;
+  /** True for the Season public pages open on by default. */
+  publicDefault: boolean;
 }
 
 /** One row of `GET /seasons/:seasonId/teams` (Req 2.1). */
@@ -360,6 +362,8 @@ export interface PublicSeasonSummary {
 /** Seasons available for public browsing; empty → `{ seasons: [], message }` (Req 7.5). */
 export interface PublicSeasonsPayload {
   seasons: PublicSeasonSummary[];
+  /** Season public pages open on: the admin-set default, else the current one. */
+  defaultSeasonId: string | null;
   message?: string;
 }
 

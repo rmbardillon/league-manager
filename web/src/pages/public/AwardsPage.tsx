@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Public awards view (Req 13.15).
  *
  * Shows the published Awards for a scope (Season or Tournament). Viewers see
@@ -16,7 +16,10 @@ import {
   type PublishedAwardsPayload,
 } from '../../api/index.js';
 import { useAsync } from '../../hooks/useAsync.js';
-import { PublicSeasonSelect } from '../../components/PublicSeasonSelect.js';
+import {
+  PublicSeasonSelect,
+  type PublicSeasonChangeMeta,
+} from '../../components/PublicSeasonSelect.js';
 import { EmptyMessage, ErrorMessage, LoadingIndicator } from '../../components/Feedback.js';
 import pageClasses from './PublicPage.module.css';
 
@@ -39,8 +42,8 @@ export function AwardsPage(): JSX.Element {
     scopeId || null,
   );
 
-  const setScope = (id: string | null): void => {
-    setParams(id ? { season: id } : {});
+  const setScope = (id: string | null, meta?: PublicSeasonChangeMeta): void => {
+    setParams(id ? { season: id } : {}, { replace: meta?.auto ?? false });
   };
 
   return (

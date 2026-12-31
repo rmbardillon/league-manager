@@ -127,6 +127,9 @@ export const seasons = pgTable(
     // Must be strictly after startDate.
     endDate: timestamp('end_date', { withTimezone: true }).notNull(),
     closed: boolean('closed').notNull().default(false),
+    // The Season public pages open on when no Season is chosen. At most one
+    // Season is flagged (enforced by seasons_one_public_default_uq).
+    publicDefault: boolean('public_default').notNull().default(false),
     // Recorded snapshot when the Season is closed (Req 10.5). Array of StandingRow.
     finalStandingsSnapshot: jsonb('final_standings_snapshot').$type<StandingRow[]>(),
   },
@@ -134,6 +137,9 @@ export const seasons = pgTable(
     unique('seasons_league_name_uq').on(t.leagueId, t.name),
     check('seasons_name_len_chk', sql`char_length(${t.name}) between 1 and 100`),
     check('seasons_date_order_chk', sql`${t.endDate} > ${t.startDate}`),
+    uniqueIndex('seasons_one_public_default_uq')
+      .on(t.publicDefault)
+      .where(sql`${t.publicDefault}`),
   ],
 );
 

@@ -151,6 +151,8 @@ export interface Season {
   /** Must be strictly after startDate. */
   endDate: Date;
   closed: boolean;
+  /** True for the one Season public pages open on by default. */
+  publicDefault: boolean;
   /** Recorded when the Season is closed (Req 10.5). */
   finalStandingsSnapshot?: StandingRow[];
 }

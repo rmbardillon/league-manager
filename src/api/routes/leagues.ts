@@ -50,6 +50,8 @@ export interface SeasonSummary {
   /** ISO date-time string. */
   endDate: string;
   closed: boolean;
+  /** True for the Season public pages open on by default. */
+  publicDefault: boolean;
 }
 
 /**
@@ -95,6 +97,7 @@ export function createLeaguesRouter(): Router {
             startDate: season.startDate.toISOString(),
             endDate: season.endDate.toISOString(),
             closed: season.closed,
+            publicDefault: season.publicDefault,
           }),
         );
       });

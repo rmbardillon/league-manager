@@ -179,6 +179,18 @@ export const seasonsApi = {
     );
   },
 
+  /** Make a Season the one public pages open on by default. */
+  setPublicDefault(seasonId: string): Promise<{ id: string; name: string; publicDefault: true }> {
+    return request(`/seasons/${encodeURIComponent(seasonId)}/public-default`, { method: 'POST' });
+  },
+
+  /** Stop using this Season as the public default (pages fall back to the current Season). */
+  clearPublicDefault(seasonId: string): Promise<void> {
+    return request<void>(`/seasons/${encodeURIComponent(seasonId)}/public-default`, {
+      method: 'DELETE',
+    });
+  },
+
   /** Teams registered in a Season (Req 2.3). */
   teams(seasonId: string, signal?: AbortSignal): Promise<TeamSummary[]> {
     return request<TeamSummary[]>(

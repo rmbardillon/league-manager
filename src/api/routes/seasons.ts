@@ -235,6 +235,43 @@ export function createSeasonsRouter(): Router {
     }),
   );
 
+  // Public default Season: the one public pages open on when none is chosen.
+  router.post(
+    '/:seasonId/public-default',
+    authenticate(),
+    authorizeRequest('update', adminResource),
+    asyncHandler(async (req, res) => {
+      const seasonId = param(req.params.seasonId);
+      const season = await withTransaction(db, async (tx) => {
+        const existing = await seasonRepository.findById(seasonId, tx);
+        if (!existing) {
+          throw new NotFoundError('The specified Season does not exist.', { seasonId });
+        }
+        await seasonRepository.setPublicDefault(seasonId, tx);
+        return { ...existing, publicDefault: true };
+      });
+      res.status(200).json({ id: season.id, name: season.name, publicDefault: true });
+    }),
+  );
+
+  router.delete(
+    '/:seasonId/public-default',
+    authenticate(),
+    authorizeRequest('update', adminResource),
+    asyncHandler(async (req, res) => {
+      const seasonId = param(req.params.seasonId);
+      await withTransaction(db, async (tx) => {
+        const existing = await seasonRepository.findById(seasonId, tx);
+        if (!existing) {
+          throw new NotFoundError('The specified Season does not exist.', { seasonId });
+        }
+        // Only clear when this Season is the default; otherwise a no-op.
+        if (existing.publicDefault) await seasonRepository.setPublicDefault(null, tx);
+      });
+      res.status(204).end();
+    }),
+  );
+
   router.post(
     '/:seasonId/close',
     authenticate(),

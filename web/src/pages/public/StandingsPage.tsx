@@ -9,7 +9,10 @@ import { useSearchParams } from 'react-router-dom';
 import { Badge, Card, Stack, Table, Title } from '@mantine/core';
 import { publicApi, type StandingsPayload } from '../../api/index.js';
 import { useAsync } from '../../hooks/useAsync.js';
-import { PublicSeasonSelect } from '../../components/PublicSeasonSelect.js';
+import {
+  PublicSeasonSelect,
+  type PublicSeasonChangeMeta,
+} from '../../components/PublicSeasonSelect.js';
 import { EmptyMessage, ErrorMessage, LoadingIndicator } from '../../components/Feedback.js';
 import pageClasses from './PublicPage.module.css';
 
@@ -22,8 +25,10 @@ export function StandingsPage(): JSX.Element {
     seasonId || null,
   );
 
-  const setSeason = (id: string | null): void => {
-    setParams(id ? { season: id } : {});
+  // The default Season is applied with replace, so Back doesn't land on the
+  // empty page and get redirected again.
+  const setSeason = (id: string | null, meta?: PublicSeasonChangeMeta): void => {
+    setParams(id ? { season: id } : {}, { replace: meta?.auto ?? false });
   };
 
   return (

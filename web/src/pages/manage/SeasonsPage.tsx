@@ -25,11 +25,16 @@
  * matching `CreateSeasonRequest`'s string dates) — `@mantine/dates` is not a
  * dependency, so no new dependency is introduced.
  *
+ * Each Season row can be set as the public default: the Season the public
+ * Schedule/Results/Standings/Awards pages open on when none is chosen. With no
+ * default set they open on the current Season.
+ *
  * The whole page is gated to Administrators by the route guard (task 15.1).
  */
 import { useCallback, useMemo, useState } from 'react';
 import {
   Alert,
+  Badge,
   Button,
   Group,
   Modal,
@@ -181,6 +186,36 @@ export function SeasonsPage(): JSX.Element {
     }
   });
 
+  const [defaultBusy, setDefaultBusy] = useState<string | null>(null);
+  /** Set (or unset) the Season public pages open on by default. */
+  const togglePublicDefault = useCallback(
+    async (season: SeasonSummary) => {
+      setDefaultBusy(season.id);
+      try {
+        if (season.publicDefault) await seasonsApi.clearPublicDefault(season.id);
+        else await seasonsApi.setPublicDefault(season.id);
+        invalidate('/public/seasons');
+        refreshList();
+        notifications.show({
+          color: 'green',
+          title: season.publicDefault ? 'Public default cleared' : 'Public default set',
+          message: season.publicDefault
+            ? 'Public pages now open on the current season.'
+            : `Public pages now open on ${season.name}.`,
+        });
+      } catch (err: unknown) {
+        notifications.show({
+          color: 'red',
+          title: 'Could not change the public default',
+          message: err instanceof ApiError ? err.message : 'Failed to update the season.',
+        });
+      } finally {
+        setDefaultBusy(null);
+      }
+    },
+    [refreshList],
+  );
+
   const openClose = useCallback((season: SeasonSummary) => {
     setCloseError(null);
     setCloseTarget(season);
@@ -311,6 +346,7 @@ export function SeasonsPage(): JSX.Element {
                         <Table.Th scope="col">Start</Table.Th>
                         <Table.Th scope="col">End</Table.Th>
                         <Table.Th scope="col">Closed</Table.Th>
+                        <Table.Th scope="col">Public default</Table.Th>
                         <Table.Th scope="col">Actions</Table.Th>
                       </Table.Tr>
                     </Table.Thead>
@@ -321,6 +357,26 @@ export function SeasonsPage(): JSX.Element {
                           <Table.Td>{season.startDate.slice(0, 10)}</Table.Td>
                           <Table.Td>{season.endDate.slice(0, 10)}</Table.Td>
                           <Table.Td>{season.closed ? 'Yes' : 'No'}</Table.Td>
+                          <Table.Td>
+                            <Group gap="xs" wrap="nowrap">
+                              {season.publicDefault ? (
+                                <Badge variant="filled" color="nba-blue">Default</Badge>
+                              ) : null}
+                              <Button
+                                size="xs"
+                                variant={season.publicDefault ? 'subtle' : 'light'}
+                                loading={defaultBusy === season.id}
+                                onClick={() => void togglePublicDefault(season)}
+                                aria-label={
+                                  season.publicDefault
+                                    ? `Unset ${season.name} as the public default`
+                                    : `Set ${season.name} as the public default`
+                                }
+                              >
+                                {season.publicDefault ? 'Unset' : 'Set as default'}
+                              </Button>
+                            </Group>
+                          </Table.Td>
                           <Table.Td>
                             <Button
                               size="xs"

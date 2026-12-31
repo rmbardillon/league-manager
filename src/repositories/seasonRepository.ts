@@ -50,6 +50,21 @@ export const seasonRepository = {
     const rows = await ex.delete(seasons).where(eq(seasons.id, id)).returning({ id: seasons.id });
     return rows.length > 0;
   },
+
+  /**
+   * Make `id` the public default Season, or clear the default with `null`.
+   * The previous default is unset first so the partial unique index holds;
+   * run inside a transaction so the swap is atomic.
+   */
+  async setPublicDefault(id: string | null, ex: Executor): Promise<void> {
+    await ex
+      .update(seasons)
+      .set({ publicDefault: false })
+      .where(eq(seasons.publicDefault, true));
+    if (id !== null) {
+      await ex.update(seasons).set({ publicDefault: true }).where(eq(seasons.id, id));
+    }
+  },
 };
 
 export const tournamentRepository = {

@@ -163,6 +163,13 @@ export interface PublicSeasonSummary {
  */
 export interface PublicSeasonsPayload {
   seasons: PublicSeasonSummary[];
+  /**
+   * The Season public pages open on when none is chosen: the one an
+   * Administrator set as the public default, else the current open Season.
+   * 
+ull only when there are no Seasons.
+   */
+  defaultSeasonId: string | null;
   /** Informational message; present when there are no Seasons to browse. */
   message?: string;
 }
@@ -243,6 +250,23 @@ function teamNameMap(teams: Team[]): Map<string, string> {
  */
 export function toPublicSeason(season: Season): PublicSeasonSummary {
   return { id: season.id, name: season.name, closed: season.closed };
+}
+
+/**
+ * Pick the Season public pages open on (pure): the Administrator's public
+ * default if set, else the open Season whose dates contain 	oday, else the
+ * latest-starting open Season, else the latest-starting Season.
+ */
+export function choosePublicDefault(seasons: Season[], today: Date): Season | null {
+  const flagged = seasons.find((s) => s.publicDefault);
+  if (flagged) return flagged;
+  const latestFirst = [...seasons].sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
+  const open = latestFirst.filter((s) => !s.closed);
+  const day = toIsoDate(today);
+  const current = open.find(
+    (s) => toIsoDate(s.startDate) <= day && day <= toIsoDate(s.endDate),
+  );
+  return current ?? open[0] ?? latestFirst[0] ?? null;
 }
 
 /** Format a Date as an ISO calendar date (YYYY-MM-DD). */
@@ -443,9 +467,13 @@ async function buildPublicSeasons(ex: Executor): Promise<PublicSeasonsPayload> {
   const seasonLists = await Promise.all(
     leagues.map((league) => seasonRepository.listByLeague(league.id, ex)),
   );
-  const seasons = seasonLists.flat().map(toPublicSeason);
+  const all = seasonLists.flat();
+  const seasons = all.map(toPublicSeason);
 
-  const payload: PublicSeasonsPayload = { seasons };
+  const payload: PublicSeasonsPayload = {
+    seasons,
+    defaultSeasonId: choosePublicDefault(all, new Date())?.id ?? null,
+  };
   if (seasons.length === 0) {
     payload.message = 'No Seasons are available for browsing yet.';
   }
