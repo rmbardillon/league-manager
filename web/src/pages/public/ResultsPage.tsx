@@ -1,12 +1,13 @@
-﻿/**
+/**
  * Public results view (Req 10.3, 10.6).
  *
  * Lists a Season's completed Games with both Teams' final Scores and the date
- * each Game was completed. No sign-in is required (Req 10.6). An empty result
+ * each Game was completed, linking each Game to its box score. No sign-in is
+ * required (Req 10.6). An empty result
  * set renders the informational message rather than an error.
  */
-import { useSearchParams } from 'react-router-dom';
-import { Card, Stack, Table, Title } from '@mantine/core';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Anchor, Card, Stack, Table, Title } from '@mantine/core';
 import { publicApi, type ResultsPayload } from '../../api/index.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { PublicSeasonSelect } from '../../components/PublicSeasonSelect.js';
@@ -63,6 +64,7 @@ export function ResultsPage(): JSX.Element {
                     <Table.Th>Away</Table.Th>
                     <Table.Th>Score</Table.Th>
                     <Table.Th>Completed</Table.Th>
+                    <Table.Th>Stats</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -73,6 +75,17 @@ export function ResultsPage(): JSX.Element {
                       <Table.Td>{game.awayTeamName || game.awayTeamId}</Table.Td>
                       <Table.Td fw={700}>{game.awayScore}</Table.Td>
                       <Table.Td>{formatDate(game.completedAt)}</Table.Td>
+                      <Table.Td>
+                        <Anchor
+                          component={Link}
+                          to={`/results/${encodeURIComponent(game.gameId)}`}
+                          size="sm"
+                          fw={700}
+                          aria-label={`Box score: ${game.homeTeamName} vs ${game.awayTeamName}`}
+                        >
+                          Box score
+                        </Anchor>
+                      </Table.Td>
                     </Table.Tr>
                   ))}
                 </Table.Tbody>

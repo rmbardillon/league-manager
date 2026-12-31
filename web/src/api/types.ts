@@ -312,6 +312,40 @@ export interface StandingsPayload {
   message?: string;
 }
 
+/** Stat line on a box score, keyed by statistic type. */
+export type BoxScoreLine = Record<StatisticType, number>;
+
+/** One rostered player on a box score; `played` is false for DNP. */
+export interface BoxScorePlayer {
+  playerId: string;
+  name: string;
+  jerseyNumber: number;
+  played: boolean;
+  stats: BoxScoreLine;
+}
+
+/** One team's side of a box score. */
+export interface BoxScoreTeam {
+  teamId: string;
+  teamName: string;
+  score: number;
+  players: BoxScorePlayer[];
+  totals: BoxScoreLine;
+}
+
+/** `GET /public/games/:gameId/boxscore` - a completed game's player stats. */
+export interface BoxScorePayload {
+  gameId: string;
+  seasonId: string;
+  seasonName: string;
+  /** ISO date (YYYY-MM-DD). */
+  date: string;
+  startTime: string | null;
+  venue: string | null;
+  home: BoxScoreTeam;
+  away: BoxScoreTeam;
+}
+
 /**
  * Field-limited public projection of a Season (`GET /public/seasons`, Req 7.4).
  * Deliberately omits management-only fields (`leagueId`, `startDate`,
@@ -446,6 +480,32 @@ export interface ScorePayload {
   awayScore: number;
   /** ISO timestamp. */
   completedAt: string;
+}
+
+/** `POST /games/:gameId/stat-sheet` - upload a filled-in stat sheet. */
+export interface StatSheetUploadRequest {
+  /** The .xlsx file bytes, base64-encoded. */
+  fileBase64: string;
+  filename?: string;
+}
+
+/** Result of a successful stat sheet upload. */
+export interface StatSheetUploadResult {
+  gameId: string;
+  homeScore: number;
+  awayScore: number;
+  homePlayers: number;
+  awayPlayers: number;
+  statisticsRecorded: number;
+  /** True when the game was already completed and its score was corrected. */
+  corrected: boolean;
+}
+
+/** One problem reported for a rejected stat sheet (`details.problems`). */
+export interface StatSheetProblem {
+  sheet: string;
+  row?: number;
+  message: string;
 }
 
 // ---------------------------------------------------------------------------

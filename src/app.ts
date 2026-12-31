@@ -42,6 +42,7 @@ import { createAwardsRouter } from './api/routes/awards.js';
 import { createAuthRouter } from './api/routes/auth.js';
 import { createLeaguesRouter } from './api/routes/leagues.js';
 import { createGamesReadRouter } from './api/routes/gamesRead.js';
+import { createStatSheetRouter } from './api/routes/statSheet.js';
 
 export function createApp(): Express {
   const app = express();
@@ -74,6 +75,7 @@ export function createApp(): Express {
   app.use('/players', createPlayersRouter());
   app.use('/games', createGamesRouter());
   app.use('/games', createScoresRouter());
+  app.use('/games', createStatSheetRouter());
   app.use('/statistics', createStatisticsRouter());
   app.use('/seasons', createSeasonsRouter());
   app.use('/seasons', createBatchRouter());

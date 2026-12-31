@@ -35,7 +35,15 @@
  */
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { NotFoundError } from '../../domain/errors.js';
-import type { Award, Game, Score, Season, StandingRow, Team } from '../../domain/types.js';
+import type {
+  Award,
+  Game,
+  Score,
+  Season,
+  StandingRow,
+  StatisticType,
+  Team,
+} from '../../domain/types.js';
 import type { Database, Executor } from '../../repositories/executor.js';
 import { withTransaction } from '../../repositories/executor.js';
 import {
@@ -44,8 +52,10 @@ import {
   leagueRepository,
   scoreRepository,
   seasonRepository,
+  statisticRepository,
   teamRepository,
 } from '../../repositories/index.js';
+import { playerService } from '../../services/playerService.js';
 import { StandingsService } from '../../services/standingsService.js';
 
 // ---------------------------------------------------------------------------
@@ -155,6 +165,53 @@ export interface PublicSeasonsPayload {
   seasons: PublicSeasonSummary[];
   /** Informational message; present when there are no Seasons to browse. */
   message?: string;
+}
+
+/** Per-player (and team-total) stat line on a box score. */
+export type BoxScoreLine = Record<StatisticType, number>;
+
+/** One rostered player on a box score. played is false for DNP. */
+export interface BoxScorePlayer {
+  playerId: string;
+  name: string;
+  jerseyNumber: number;
+  played: boolean;
+  stats: BoxScoreLine;
+}
+
+/** One team's side of a box score. */
+export interface BoxScoreTeam {
+  teamId: string;
+  teamName: string;
+  score: number;
+  players: BoxScorePlayer[];
+  totals: BoxScoreLine;
+}
+
+/** Public box score of a completed Game: final score plus player stats. */
+export interface BoxScorePayload {
+  gameId: string;
+  seasonId: string;
+  seasonName: string;
+  /** ISO date (YYYY-MM-DD). */
+  date: string;
+  startTime: string | null;
+  venue: string | null;
+  home: BoxScoreTeam;
+  away: BoxScoreTeam;
+}
+
+const BOX_SCORE_TYPES: StatisticType[] = [
+  'Points',
+  'Three_Pointers_Made',
+  'Rebounds',
+  'Assists',
+  'Steals',
+  'Blocks',
+];
+
+function emptyLine(): BoxScoreLine {
+  return Object.fromEntries(BOX_SCORE_TYPES.map((t) => [t, 0])) as BoxScoreLine;
 }
 
 // ---------------------------------------------------------------------------
@@ -314,6 +371,69 @@ async function buildResults(seasonId: string, ex: Executor): Promise<ResultsPayl
 }
 
 /**
+ * Build the public box score for a completed, official Game. Each team lists
+ * its current roster: players with recorded stats for this Game first (by
+ * jersey number), then players without any (DNP). Totals sum the team's lines.
+ */
+async function buildBoxScore(gameId: string, ex: Executor): Promise<BoxScorePayload> {
+  const game = await gameRepository.findById(gameId, ex);
+  if (!game || game.scheduleState !== 'official') {
+    throw new NotFoundError('The specified Game does not exist.', { gameId });
+  }
+  const score = game.status === 'completed' ? await scoreRepository.findByGame(gameId, ex) : null;
+  if (!score) {
+    throw new NotFoundError('A box score is available once the Game is completed.', { gameId });
+  }
+  const [season, teams, statistics] = await Promise.all([
+    seasonRepository.findById(game.seasonId, ex),
+    teamRepository.listBySeason(game.seasonId, ex),
+    statisticRepository.listByGame(gameId, ex),
+  ]);
+  const names = teamNameMap(teams);
+  const byPlayer = new Map<string, BoxScoreLine>();
+  for (const stat of statistics) {
+    const line = byPlayer.get(stat.playerId) ?? emptyLine();
+    line[stat.type] = stat.value;
+    byPlayer.set(stat.playerId, line);
+  }
+
+  const side = async (teamId: string, teamScore: number): Promise<BoxScoreTeam> => {
+    const roster = await playerService.getTeamRoster(teamId, ex);
+    const players: BoxScorePlayer[] = roster
+      .map((entry) => {
+        const line = byPlayer.get(entry.playerId);
+        return {
+          playerId: entry.playerId,
+          name: entry.name,
+          jerseyNumber: entry.jerseyNumber,
+          played: line !== undefined,
+          stats: line ?? emptyLine(),
+        };
+      })
+      .sort(
+        (a, b) =>
+          Number(b.played) - Number(a.played) ||
+          a.jerseyNumber - b.jerseyNumber ||
+          a.name.localeCompare(b.name),
+      );
+    const totals = emptyLine();
+    for (const p of players) for (const t of BOX_SCORE_TYPES) totals[t] += p.stats[t];
+    return { teamId, teamName: names.get(teamId) ?? '', score: teamScore, players, totals };
+  };
+
+  return {
+    gameId,
+    seasonId: game.seasonId,
+    seasonName: season?.name ?? '',
+    date: toIsoDate(game.date),
+    startTime: game.startTime,
+    venue: game.venue,
+    home: await side(game.homeTeamId, score.homeScore),
+    away: await side(game.awayTeamId, score.awayScore),
+  };
+}
+
+/**
  * Build the public Seasons payload (Req 7.4, 7.5). Reads every League's Seasons
  * in one snapshot and projects each via {@link toPublicSeason}. An empty result
  * yields an informational payload with an empty list, never a 404 (Req 7.5).
@@ -386,6 +506,14 @@ export function createPublicRouter(db: Database): Router {
     }),
   );
 
+  router.get(
+    '/games/:gameId/boxscore',
+    wrap(async (req, res) => {
+      const gameId = paramValue(req.params.gameId);
+      const payload = await withTransaction(db, (tx) => buildBoxScore(gameId, tx));
+      res.json(payload);
+    }),
+  );
   router.get(
     '/seasons/:seasonId/standings',
     wrap(async (req, res) => {

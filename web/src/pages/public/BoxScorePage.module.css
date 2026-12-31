@@ -1,0 +1,119 @@
+.pageTitle {
+  text-transform: uppercase;
+  letter-spacing: rem(-0.3px);
+  border-left: rem(5px) solid var(--mantine-color-nba-red-6);
+  padding-left: var(--mantine-spacing-sm);
+}
+
+/* Final score header */
+.header {
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+}
+
+.final {
+  font-size: rem(12px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: rem(1px);
+  color: var(--mantine-color-nba-red-6);
+}
+
+.scoreline {
+  width: 100%;
+}
+
+.side {
+  flex: 1;
+  min-width: 0;
+}
+
+.headerTeam {
+  font-family: var(--mantine-font-family-headings);
+  font-weight: 700;
+  font-size: rem(22px);
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.score {
+  font-family: var(--mantine-font-family-headings);
+  font-weight: 700;
+  font-size: rem(48px);
+  line-height: 1;
+}
+
+.loser {
+  color: var(--mantine-color-dimmed);
+}
+
+.dash {
+  font-size: rem(28px);
+  color: var(--mantine-color-dimmed);
+}
+
+/* Team tables (NBA.com box score style) */
+.teamCard {
+  overflow: hidden;
+}
+
+.teamName {
+  font-size: rem(22px);
+  text-transform: uppercase;
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-md) var(--mantine-spacing-xs);
+}
+
+.table {
+  font-size: rem(14px);
+}
+
+.th {
+  font-size: rem(11px);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: rem(0.4px);
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+}
+
+.num {
+  text-align: right;
+  width: rem(64px);
+  font-variant-numeric: tabular-nums;
+}
+
+.pts {
+  font-weight: 700;
+}
+
+.player {
+  white-space: nowrap;
+  font-weight: 500;
+  color: light-dark(var(--mantine-color-nba-blue-6), var(--mantine-color-nba-blue-3));
+}
+
+.jersey {
+  display: inline-block;
+  min-width: rem(34px);
+  color: var(--mantine-color-dimmed);
+  font-weight: 400;
+}
+
+.dnp {
+  color: var(--mantine-color-dimmed);
+  font-size: rem(13px);
+}
+
+.totals td {
+  font-weight: 700;
+  text-transform: uppercase;
+  border-top: rem(2px) solid light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4));
+}
+
+@media (max-width: 36em) {
+  .score {
+    font-size: rem(34px);
+  }
+  .headerTeam {
+    font-size: rem(16px);
+  }
+}

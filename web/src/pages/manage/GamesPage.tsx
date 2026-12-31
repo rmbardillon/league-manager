@@ -22,7 +22,9 @@ import {
   Badge,
   Button,
   Card,
+  FileButton,
   Group,
+  List,
   Modal,
   NumberInput,
   Stack,
@@ -36,10 +38,14 @@ import { notifications } from '@mantine/notifications';
 
 import {
   ApiError,
+  assignmentsApi,
   gamesApi,
+  leaguesApi,
   scoresApi,
   type GameSummary,
+  type StatSheetProblem,
 } from '../../api/index.js';
+import { downloadStatSheet } from './statSheet.js';
 import { invalidate } from '../../api/resourceCache.js';
 import { useResourceList } from '../../hooks/useResourceList.js';
 import { LeagueSelect } from '../../components/selectors/LeagueSelect.js';
@@ -50,6 +56,16 @@ import classes from './ManageHome.module.css';
 /** The message to show for a failed mutation (server message when available). */
 function messageFor(error: unknown, fallback: string): string {
   return error instanceof ApiError ? error.message : fallback;
+}
+
+/** Read a File as a base64 string (no data: prefix). */
+async function fileToBase64(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
 }
 
 /** Color for a game-status badge. */
@@ -262,6 +278,96 @@ export function GamesPage(): JSX.Element {
     }
   });
 
+  /** Game number = position among the Season's non-cancelled games by date/time. */
+  const gameNumbers = useMemo(() => {
+    const ordered = items
+      .filter((g) => g.status !== 'cancelled')
+      .sort(
+        (a, b) =>
+          a.date.slice(0, 10).localeCompare(b.date.slice(0, 10)) ||
+          (a.startTime ?? '').localeCompare(b.startTime ?? '') ||
+          a.id.localeCompare(b.id),
+      );
+    return new Map(ordered.map((g, i) => [g.id, i + 1]));
+  }, [items]);
+
+  const [statSheetBusy, setStatSheetBusy] = useState<string | null>(null);
+  /** Download the printable stat sheet (one Excel sheet per team) for a game. */
+  const handleStatSheet = useCallback(
+    async (game: GameSummary) => {
+      if (leagueId === null || seasonId === null) return;
+      setStatSheetBusy(game.id);
+      try {
+        const [leagues, seasons, homeRoster, awayRoster] = await Promise.all([
+          leaguesApi.list(),
+          leaguesApi.seasons(leagueId),
+          assignmentsApi.roster(game.homeTeamId),
+          assignmentsApi.roster(game.awayTeamId),
+        ]);
+        const leagueName = leagues.find((l) => l.id === leagueId)?.name ?? '';
+        const seasonName = seasons.find((s) => s.id === seasonId)?.name ?? '';
+        await downloadStatSheet({
+          title: [leagueName, seasonName].filter(Boolean).join(' '),
+          gameNumber: gameNumbers.get(game.id) ?? null,
+          date: game.date.slice(0, 10),
+          home: { name: game.homeTeamName, players: homeRoster },
+          away: { name: game.awayTeamName, players: awayRoster },
+        });
+      } catch (err: unknown) {
+        notifications.show({
+          color: 'red',
+          title: 'Could not create the stat sheet',
+          message: messageFor(err, 'Failed to build the stat sheet.'),
+        });
+      } finally {
+        setStatSheetBusy(null);
+      }
+    },
+    [leagueId, seasonId, gameNumbers],
+  );
+
+  const [uploadBusy, setUploadBusy] = useState<string | null>(null);
+  // Bumped after each upload to remount the file inputs, so choosing the same
+  // (fixed) file again still fires a change event.
+  const [uploadNonce, setUploadNonce] = useState(0);
+  const [uploadProblems, setUploadProblems] = useState<StatSheetProblem[] | null>(null);
+  /** Import a filled-in stat sheet: stats + final score for the game. */
+  const handleStatUpload = useCallback(
+    async (game: GameSummary, file: File | null) => {
+      if (file === null) return;
+      setUploadBusy(game.id);
+      try {
+        const res = await scoresApi.uploadStatSheet(game.id, {
+          fileBase64: await fileToBase64(file),
+          filename: file.name,
+        });
+        refresh();
+        notifications.show({
+          color: 'green',
+          title: res.corrected ? 'Stats replaced and score corrected' : 'Stats and score recorded',
+          message: `Final: ${game.homeTeamName} ${res.homeScore} - ${res.awayScore} ${game.awayTeamName}. Stats saved for ${res.homePlayers + res.awayPlayers} player(s).`,
+        });
+      } catch (err: unknown) {
+        const problems = (err instanceof ApiError
+          ? (err.details as { problems?: StatSheetProblem[] } | undefined)?.problems
+          : undefined) ?? null;
+        if (problems && problems.length > 0) {
+          setUploadProblems(problems);
+        } else {
+          notifications.show({
+            color: 'red',
+            title: 'Could not upload the stat sheet',
+            message: messageFor(err, 'Failed to upload the stat sheet.'),
+          });
+        }
+      } finally {
+        setUploadBusy(null);
+        setUploadNonce((n) => n + 1);
+      }
+    },
+    [refresh],
+  );
+
   const openCancel = useCallback((game: GameSummary) => {
     setCancelError(null);
     setCancelTarget(game);
@@ -430,6 +536,32 @@ export function GamesPage(): JSX.Element {
                                     <Button
                                       size="xs"
                                       variant="light"
+                                      onClick={() => void handleStatSheet(game)}
+                                      loading={statSheetBusy === game.id}
+                                      disabled={cancelled}
+                                    >
+                                      Stat sheet
+                                    </Button>
+                                    <FileButton
+                                      key={uploadNonce}
+                                      accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                                      onChange={(file) => void handleStatUpload(game, file)}
+                                    >
+                                      {(props) => (
+                                        <Button
+                                          {...props}
+                                          size="xs"
+                                          variant="light"
+                                          loading={uploadBusy === game.id}
+                                          disabled={cancelled || game.scheduleState === 'draft'}
+                                        >
+                                          Upload stats
+                                        </Button>
+                                      )}
+                                    </FileButton>
+                                    <Button
+                                      size="xs"
+                                      variant="light"
                                       color="nba-red"
                                       onClick={() => openCancel(game)}
                                       disabled={cancelled}
@@ -453,6 +585,32 @@ export function GamesPage(): JSX.Element {
           <Text role="status" c="dimmed">Select a league and a season to manage its games.</Text>
         )}
       </Stack>
+
+      {/* Stat sheet problems (nothing was saved). */}
+      <Modal
+        opened={uploadProblems !== null}
+        onClose={() => setUploadProblems(null)}
+        title="Stat sheet not imported"
+        size="lg"
+      >
+        <Stack gap="sm">
+          <Alert role="alert" color="nba-red" variant="light">
+            Nothing was saved. Fix these problems in the file and upload it again.
+          </Alert>
+          <List size="sm" spacing={4}>
+            {(uploadProblems ?? []).map((p, i) => (
+              <List.Item key={i}>
+                {[p.sheet, p.row ? `row ${p.row}` : null].filter(Boolean).join(', ')}
+                {p.sheet || p.row ? ': ' : ''}
+                {p.message}
+              </List.Item>
+            ))}
+          </List>
+          <Group justify="flex-end">
+            <Button onClick={() => setUploadProblems(null)}>Close</Button>
+          </Group>
+        </Stack>
+      </Modal>
 
       {/* Reschedule modal. */}
       <Modal opened={rescheduleTarget !== null} onClose={closeReschedule} title="Reschedule game">

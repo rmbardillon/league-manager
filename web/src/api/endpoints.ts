@@ -28,6 +28,7 @@ import type {
   ComputeAwardsResult,
   BatchUploadRequest,
   BatchUploadResult,
+  BoxScorePayload,
   CreateGameRequest,
   EditDraftGameRequest,
   GameDetail,
@@ -40,6 +41,8 @@ import type {
   ScopeAwardsPayload,
   SeasonStatsPayload,
   StatisticPayload,
+  StatSheetUploadRequest,
+  StatSheetUploadResult,
   AuthUser,
   CreatePlayerRequest,
   UpdatePlayerRequest,
@@ -124,6 +127,14 @@ export const publicApi = {
   standings(seasonId: string, signal?: AbortSignal): Promise<StandingsPayload> {
     return request<StandingsPayload>(
       `/public/seasons/${encodeURIComponent(seasonId)}/standings`,
+      { signal },
+    );
+  },
+
+  /** Box score (player stats) of a completed game. */
+  boxScore(gameId: string, signal?: AbortSignal): Promise<BoxScorePayload> {
+    return request<BoxScorePayload>(
+      `/public/games/${encodeURIComponent(gameId)}/boxscore`,
       { signal },
     );
   },
@@ -387,6 +398,18 @@ export const scoresApi = {
   record(gameId: string, input: RecordScoreRequest): Promise<ScorePayload> {
     return request<ScorePayload>(
       `/games/${encodeURIComponent(gameId)}/score`,
+      { method: 'POST', body: input },
+    );
+  },
+
+  /**
+   * Import a filled-in stat sheet (.xlsx): replaces the game's statistics and
+   * records the final score from the team point totals. A sheet with problems
+   * rejects (422) with `details.problems`.
+   */
+  uploadStatSheet(gameId: string, input: StatSheetUploadRequest): Promise<StatSheetUploadResult> {
+    return request<StatSheetUploadResult>(
+      `/games/${encodeURIComponent(gameId)}/stat-sheet`,
       { method: 'POST', body: input },
     );
   },

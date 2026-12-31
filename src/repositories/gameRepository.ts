@@ -134,6 +134,15 @@ export const statisticRepository = {
     return rows.map(toStatistic);
   },
 
+  /** Remove every Statistic recorded for a Game (used to replace a stat sheet). */
+  async deleteByGame(gameId: string, ex: Executor): Promise<number> {
+    const rows = await ex
+      .delete(statistics)
+      .where(eq(statistics.gameId, gameId))
+      .returning({ id: statistics.id });
+    return rows.length;
+  },
+
   async listByPlayer(playerId: string, ex: Executor): Promise<Statistic[]> {
     const rows = await ex.select().from(statistics).where(eq(statistics.playerId, playerId));
     return rows.map(toStatistic);

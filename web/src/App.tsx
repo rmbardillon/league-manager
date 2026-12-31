@@ -34,6 +34,7 @@ import { SignInPage } from './pages/SignInPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
 import { SchedulePage } from './pages/public/SchedulePage.js';
 import { ResultsPage } from './pages/public/ResultsPage.js';
+import { BoxScorePage } from './pages/public/BoxScorePage.js';
 import { StandingsPage } from './pages/public/StandingsPage.js';
 import { AwardsPage } from './pages/public/AwardsPage.js';
 import { ManageHome } from './pages/manage/ManageHome.js';
@@ -57,6 +58,7 @@ export function AppRoutes(): JSX.Element {
         <Route index element={<HomePage />} />
         <Route path="schedule" element={<SchedulePage />} />
         <Route path="results" element={<ResultsPage />} />
+        <Route path="results/:gameId" element={<BoxScorePage />} />
         <Route path="standings" element={<StandingsPage />} />
         <Route path="awards" element={<AwardsPage />} />
         <Route path="signin" element={<SignInPage />} />
@@ -163,7 +165,7 @@ export function AppRoutes(): JSX.Element {
 /** Composition root: auth + router + routes. */
 export function App(): JSX.Element {
   return (
-    <MantineProvider theme={theme} defaultColorScheme="dark">
+    <MantineProvider theme={theme} defaultColorScheme="light">
       <Notifications position="top-right" />
       <AuthProvider>
         <BrowserRouter>
