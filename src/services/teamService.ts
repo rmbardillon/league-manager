@@ -163,6 +163,7 @@ export const teamService = {
           { field: 'teamId', teamId, completedGames },
         );
       }
+      await teamRepository.deleteDependents(teamId, tx);
       await teamRepository.delete(teamId, tx);
     });
   },

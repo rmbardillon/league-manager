@@ -12,7 +12,7 @@
  * _Requirements: 3.7, 6.1, 11.3_
  */
 import { and, count, eq, or } from 'drizzle-orm';
-import { games, teams, type NewTeamRow } from '../db/schema.js';
+import { games, series, teams, type NewTeamRow } from '../db/schema.js';
 import type { Team } from '../domain/types.js';
 import type { Executor } from './executor.js';
 import { toTeam } from './mappers.js';
@@ -51,6 +51,15 @@ export const teamRepository = {
     return rows.length > 0;
   },
 
+  /**
+   * Remove the Team's non-completed Games and its playoff Series. Both reference
+   * the Team with ON DELETE RESTRICT, so they must go before the Team row.
+   * Callers must have already verified the Team has no completed Games.
+   */
+  async deleteDependents(teamId: string, ex: Executor): Promise<void> {
+    await ex.delete(games).where(or(eq(games.homeTeamId, teamId), eq(games.awayTeamId, teamId)));
+    await ex.delete(series).where(or(eq(series.teamAId, teamId), eq(series.teamBId, teamId)));
+  },
   /**
    * Count completed Games in which the Team is home or away. Used by the
    * service layer to gate deletion (Req 3.7, 3.8).
