@@ -30,6 +30,7 @@ import { db } from '../../db/client.js';
 import { AwardsService } from '../../services/awardsService.js';
 import { awardRepository } from '../../repositories/index.js';
 import { asyncHandler, param } from './helpers.js';
+import { withPlayerNames } from './awardNames.js';
 
 /** Administrator-only resource for Awards administration. */
 const adminResource: ResourceResolver = () => ({ kind: 'admin' });
@@ -48,7 +49,7 @@ export function createAwardsRouter(): Router {
       // unpublished - so the UI can review computed Awards before publishing.
       const scopeId = param(req.params.scopeId);
       const awards = await awardRepository.listByScope(scopeId, db);
-      res.status(200).json({ scopeId, awards });
+      res.status(200).json({ scopeId, awards: await withPlayerNames(awards, db) });
     }),
   );
   router.post(
@@ -57,7 +58,7 @@ export function createAwardsRouter(): Router {
     authorizeRequest('create', adminResource),
     asyncHandler(async (req, res) => {
       const result = await service.computeAwards(param(req.params.scopeId));
-      res.status(200).json(result);
+      res.status(200).json({ ...result, awards: await withPlayerNames(result.awards, db) });
     }),
   );
 
@@ -67,7 +68,7 @@ export function createAwardsRouter(): Router {
     authorizeRequest('update', adminResource),
     asyncHandler(async (req, res) => {
       const awards = await service.publishAwards(param(req.params.scopeId));
-      res.status(200).json({ awards });
+      res.status(200).json({ awards: await withPlayerNames(awards, db) });
     }),
   );
 

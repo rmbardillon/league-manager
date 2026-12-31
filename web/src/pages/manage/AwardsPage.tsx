@@ -10,10 +10,10 @@
  *   - publish the scope's Awards via `awardsApi.publish` so Viewers can see
  *     them on the public Awards page (Req 13.13).
  *
- * Awards reference players by id; player names are resolved from the master
- * registry for display. The whole page is gated to Administrators.
+ * Awards reference players by id; the API includes each player's name for
+ * display. The whole page is gated to Administrators.
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   Alert,
   Badge,
@@ -30,12 +30,9 @@ import { notifications } from '@mantine/notifications';
 import {
   ApiError,
   awardsApi,
-  playersApi,
-  type Award,
   type AwardCategory,
-  type Player,
+  type AwardWithPlayers,
 } from '../../api/index.js';
-import { useResourceList } from '../../hooks/useResourceList.js';
 import { LeagueSelect } from '../../components/selectors/LeagueSelect.js';
 import { SeasonSelect } from '../../components/selectors/SeasonSelect.js';
 import classes from './ManageHome.module.css';
@@ -56,26 +53,13 @@ function messageFor(error: unknown, fallback: string): string {
 export function AwardsPage(): JSX.Element {
   const [leagueId, setLeagueId] = useState<string | null>(null);
   const [scopeId, setScopeId] = useState<string | null>(null);
-  const [awards, setAwards] = useState<Award[] | null>(null);
+  const [awards, setAwards] = useState<AwardWithPlayers[] | null>(null);
   const [loadingAwards, setLoadingAwards] = useState(false);
   const [awardsError, setAwardsError] = useState<string | null>(null);
   const [computing, setComputing] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Master players for id -> name display.
-  const { items: players } = useResourceList<Player>(
-    useCallback((signal: AbortSignal) => playersApi.listMasters(signal), []),
-    '/players',
-  );
-  const nameById = useMemo(
-    () => new Map(players.map((p) => [p.id, p.name])),
-    [players],
-  );
-  const playerName = useCallback(
-    (id: string) => nameById.get(id) ?? id,
-    [nameById],
-  );
 
   const loadAwards = useCallback(async (scope: string) => {
     setLoadingAwards(true);
@@ -221,7 +205,7 @@ export function AwardsPage(): JSX.Element {
                         <Table.Tr key={award.id}>
                           <Table.Td>{CATEGORY_LABELS[award.category] ?? award.category}</Table.Td>
                           <Table.Td>
-                            {award.playerIds.map((id) => playerName(id)).join(', ')}
+                            {award.players.map((p) => p.name).join(', ')}
                           </Table.Td>
                           <Table.Td>
                             <Badge

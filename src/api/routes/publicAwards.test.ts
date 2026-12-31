@@ -6,7 +6,7 @@ import type { Server } from 'node:http';
 import { createPublicRouter, type PublishedAwardsPayload } from './public.js';
 import type { Award } from '../../domain/types.js';
 import type { Database } from '../../repositories/executor.js';
-import { awardRepository } from '../../repositories/index.js';
+import { awardRepository, playerRepository } from '../../repositories/index.js';
 
 /**
  * Public published-Awards route tests (Req 13.14, 13.15).
@@ -50,6 +50,7 @@ describe('GET /public/scopes/:scopeId/awards', () => {
       award({ id: 'a-pub', category: 'MVP', published: true }),
       award({ id: 'a-hidden', category: 'DPOY', published: false }),
     ]);
+    vi.spyOn(playerRepository, 'findById').mockResolvedValue({ id: 'p-1', name: 'Alice' });
 
     const { url, server } = await startServer();
     try {
@@ -58,6 +59,8 @@ describe('GET /public/scopes/:scopeId/awards', () => {
       const body = (await res.json()) as PublishedAwardsPayload;
       expect(body.scopeId).toBe('scope-1');
       expect(body.awards.map((a) => a.id)).toEqual(['a-pub']);
+      // Viewers get player names, not raw ids.
+      expect(body.awards[0]!.players).toEqual([{ playerId: 'p-1', name: 'Alice' }]);
       expect(body.message).toBeUndefined();
     } finally {
       server.close();

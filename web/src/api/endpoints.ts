@@ -24,7 +24,7 @@ import { request } from './client.js';
 import type {
   AssignPlayerRequest,
   AssignVenueTimeRequest,
-  Award,
+  AwardWithPlayers,
   ComputeAwardsResult,
   BatchUploadRequest,
   BatchUploadResult,
@@ -552,8 +552,8 @@ export const awardsApi = {
   },
 
   /** Publish the scope's Awards so Viewers can see them (Req 13.13). */
-  publish(scopeId: string): Promise<{ awards: Award[] }> {
-    return request<{ awards: Award[] }>(
+  publish(scopeId: string): Promise<{ awards: AwardWithPlayers[] }> {
+    return request<{ awards: AwardWithPlayers[] }>(
       `/scopes/${encodeURIComponent(scopeId)}/awards/publish`,
       { method: 'POST' },
     );

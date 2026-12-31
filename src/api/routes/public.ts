@@ -36,7 +36,6 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { NotFoundError } from '../../domain/errors.js';
 import type {
-  Award,
   Game,
   Score,
   Season,
@@ -57,6 +56,7 @@ import {
 } from '../../repositories/index.js';
 import { playerService } from '../../services/playerService.js';
 import { buildPlayerProfile, buildSeasonPlayerStats } from './publicStats.js';
+import { withPlayerNames, type AwardWithPlayers } from './awardNames.js';
 import { StandingsService } from '../../services/standingsService.js';
 
 // ---------------------------------------------------------------------------
@@ -136,7 +136,8 @@ export interface StandingsPayload {
  */
 export interface PublishedAwardsPayload {
   scopeId: string;
-  awards: Award[];
+  /** Each Award with its players' display names, in `playerIds` order. */
+  awards: AwardWithPlayers[];
   /** Informational message; present when there are no published Awards. */
   message?: string;
 }
@@ -602,7 +603,11 @@ export function createPublicRouter(db: Database): Router {
         (award) => award.published,
       );
 
-      const payload: PublishedAwardsPayload = { scopeId, awards };
+      // Attach player names so viewers never see raw ids.
+      const payload: PublishedAwardsPayload = {
+        scopeId,
+        awards: await withPlayerNames(awards, db),
+      };
       if (awards.length === 0) {
         payload.message = 'No published Awards are available for this scope yet.';
       }

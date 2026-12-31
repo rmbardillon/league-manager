@@ -8,8 +8,8 @@
  * The scope is chosen via the `season` URL query parameter (reused here as the
  * scope id, since a Season is the common scope) so the view is deep-linkable.
  */
-import { useSearchParams } from 'react-router-dom';
-import { Card, List, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Anchor, Card, List, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import {
   publicApi,
   type AwardCategory,
@@ -32,6 +32,15 @@ const CATEGORY_LABELS: Record<AwardCategory, string> = {
   Assists_Leader: 'Assists Leader',
   Finals_MVP: 'Finals MVP',
 };
+
+/** An award winner's name, linking to their player page. */
+function PlayerLink({ player }: { player: { playerId: string; name: string } }): JSX.Element {
+  return (
+    <Anchor component={Link} to={`/players/${encodeURIComponent(player.playerId)}`} inherit>
+      {player.name}
+    </Anchor>
+  );
+}
 
 export function AwardsPage(): JSX.Element {
   const [params, setParams] = useSearchParams();
@@ -79,12 +88,16 @@ export function AwardsPage(): JSX.Element {
                   <Text className={pageClasses.pageTitle} fw={800} fz="h3" style={{ border: 0, padding: 0 }}>
                     {CATEGORY_LABELS[award.category]}
                   </Text>
-                  {award.playerIds.length === 1 ? (
-                    <Text>{award.playerIds[0]}</Text>
+                  {award.players.length === 1 ? (
+                    <Text fw={700} fz="lg">
+                      <PlayerLink player={award.players[0]!} />
+                    </Text>
                   ) : (
                     <List type="ordered" withPadding>
-                      {award.playerIds.map((playerId) => (
-                        <List.Item key={playerId}>{playerId}</List.Item>
+                      {award.players.map((player) => (
+                        <List.Item key={player.playerId}>
+                          <PlayerLink player={player} />
+                        </List.Item>
                       ))}
                     </List>
                   )}

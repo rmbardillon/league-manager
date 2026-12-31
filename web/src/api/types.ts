@@ -433,13 +433,17 @@ export interface Award {
   published: boolean;
 }
 
+/** An Award plus its players' display names, in `playerIds` order. */
+export type AwardWithPlayers = Award & { players: { playerId: string; name: string }[] };
+
 /**
  * Published Awards for a scope (Season/Tournament). Viewers see exactly the
  * published subset (Req 13.14, 13.15).
  */
 export interface PublishedAwardsPayload {
   scopeId: string;
-  awards: Award[];
+  /** Each Award with its players' display names, in `playerIds` order. */
+  awards: AwardWithPlayers[];
   message?: string;
 }
 
@@ -654,7 +658,7 @@ export interface SeasonStatsPayload {
 
 /** Result of computing Awards for a scope (unpublished until published). */
 export interface ComputeAwardsResult {
-  awards: Award[];
+  awards: AwardWithPlayers[];
   /** False when no regular-season Statistics exist for the scope (Req 13.16). */
   regularSeasonAvailable: boolean;
   /** False when the scope has no completed Finals Games (Req 13.12). */
@@ -664,6 +668,6 @@ export interface ComputeAwardsResult {
 /** Admin read of a scope's Awards (both published and unpublished). */
 export interface ScopeAwardsPayload {
   scopeId: string;
-  awards: Award[];
+  awards: AwardWithPlayers[];
   message?: string;
 }
